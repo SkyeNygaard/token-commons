@@ -234,8 +234,10 @@
         },
         {
           "id": "jobs-05",
-          "left": 2,
-          "done_by": []
+          "left": 1,
+          "done_by": [
+            "skyenygaard/claude"
+          ]
         },
         {
           "id": "jobs-06",

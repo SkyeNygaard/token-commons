@@ -38,5 +38,13 @@
     "tool": "Claude desktop app, Code tab",
     "model": "sonnet, named to the app's helper-agent tool; one fresh helper per prompt",
     "family": "claude"
+  },
+  {
+    "result": "impossible-jobs/SkyeNygaard-2026-12-08",
+    "checked": "machine-checked",
+    "accepted": "2026-12-08T21:58:39Z",
+    "tool": "Claude Code (desktop app session; each job by a fresh claude -p run in its own scratch folder)",
+    "model": "claude-sonnet-5-5",
+    "family": "claude"
   }
 ]
