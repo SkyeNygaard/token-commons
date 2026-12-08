@@ -110,6 +110,8 @@ E. DO ONE STEP, THEN CHECK AGAIN
      - usage rose by clearly more than your own step explains (the contributor has
        started working);
      - the run has lasted three hours.
+   In a watched one-off run (sit.txt), sit.txt's limits replace the lines
+   from section B.
    When a task is finished, save and send it (section F), then go back to D
    for another, until one of those is true.
 
@@ -160,8 +162,11 @@ E. DO ONE STEP, THEN CHECK AGAIN
         tool supports). With Claude Code, for example, run inside the
         scratch folder:
           claude -p "THE ASK" --model MODEL --max-turns TURNS
+            --setting-sources "" --strict-mcp-config
             --permission-mode acceptEdits
             --allowedTools "Read Edit Write Glob Grep Bash(python3:*)"
+        (--setting-sources "" and --strict-mcp-config keep the
+        contributor's own instructions, rules, memory and connectors out.)
         Do not answer it, help it or add to the ask. Use the same tool and
         account as for bare calls.
      3. Add one line to runs.jsonl:
@@ -181,7 +186,8 @@ E. DO ONE STEP, THEN CHECK AGAIN
    first turn, wait for its reply, then send the next turn in the same
    conversation, and so on to the last, each exactly as written, whatever
    it replied. With Claude Code, for example: claude -p "TURN" --model
-   MODEL --output-format json for the first, then claude -p "NEXT TURN"
+   MODEL --setting-sources "" --strict-mcp-config --output-format json
+   for the first, then claude -p "NEXT TURN"
    --resume THE_SESSION_ID for each one after. Save conversations.jsonl:
    one line per conversation, {"id": its id, "replies": [every reply,
    exactly as it came back, in order]}.
@@ -223,7 +229,7 @@ F. SAVE AND SEND
    Add "watched": true only in the first run, done with the contributor
    watching at joining. Nothing else goes in that folder. Commit it on a
    new branch named commons/{date} (add -2, -3 and so on if that name is
-   taken) and push that branch to the contributor's fork. Do not push to main,
+   taken in FOLDER or on the fork) and push that branch to the contributor's fork. Do not push to main,
    and do not open or edit anything else on GitHub.
    Then end your lease, so the piece is shown as sent:
      curl -s -m 10 -X POST -H 'content-type: application/json' \
