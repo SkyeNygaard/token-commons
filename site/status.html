@@ -115,7 +115,7 @@
         $("numbers").append(a);
       });
 
-    table($("tasks"), [["Task"], ["Type", "hide-small n"], ["Results in"], ["Made by", "hide-small"]],
+    table($("tasks"), [["Task"], ["Areas", "hide-small n"], ["Results in"], ["Made by", "hide-small"]],
       s.tasks.map(function (t) {
         const name = el("div");
         const link = el("a", t.title); link.href = REPO + "/tree/main/tasks/" + encodeURIComponent(t.id);
@@ -130,7 +130,8 @@
           line.append(" · ", talk);
         }
         name.append(link, line);
-        return [name, t.type, meter(t.done, t.wants), t.families.join(", ") || "–"];
+        if ((t.requires || []).length) name.append(el("div", "Needs: " + t.requires.join(", "), "small soft"));
+        return [name, (t.areas || [t.type]).join(", "), meter(t.done, t.wants), t.families.join(", ") || "–"];
       }));
 
     if (s.results.length) {

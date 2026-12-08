@@ -75,23 +75,63 @@
     "description": "Notes from readers on a study, sent through the website"
   },
   {
-    "name": "ask-the-model",
-    "color": "c5def5",
-    "description": "Idea: done by asking models questions"
-  },
-  {
-    "name": "watch-the-agent",
-    "color": "c5def5",
-    "description": "Idea: done by watching what an agent does in a scratch folder"
-  },
-  {
-    "name": "read-and-compare",
-    "color": "c5def5",
-    "description": "Idea: done by reading sources and comparing them"
-  },
-  {
     "name": "needs-owner",
     "color": "fbca04",
     "description": "Nobody has said they'll see this through yet. Comment /own to take it"
+  },
+  {
+    "name": "area: ask the model",
+    "color": "1d76db",
+    "description": "Area: ask fresh copies of a model questions and count the answers"
+  },
+  {
+    "name": "area: watch the agent",
+    "color": "1d76db",
+    "description": "Area: give an agent a job in a scratch folder and check what it really did"
+  },
+  {
+    "name": "area: read and compare",
+    "color": "1d76db",
+    "description": "Area: read sources and build a table where every claim has an exact quote"
+  },
+  {
+    "name": "area: grade replies",
+    "color": "1d76db",
+    "description": "Area: have models judge replies that already exist, and check the judges"
+  },
+  {
+    "name": "area: build a test set",
+    "color": "1d76db",
+    "description": "Area: write and check new questions or jobs for other tasks to use"
+  },
+  {
+    "name": "area: repeat a published result",
+    "color": "1d76db",
+    "description": "Area: run a published experiment again on current models"
+  },
+  {
+    "name": "needs: replies only",
+    "color": "d4c5f9",
+    "description": "Needs: model replies and the task's own files. No tools, network or installs"
+  },
+  {
+    "name": "needs: scratch folder",
+    "color": "d4c5f9",
+    "description": "Needs: an empty folder made for the task. The agent touches nothing else"
+  },
+  {
+    "name": "needs: network",
+    "color": "d4c5f9",
+    "description": "Needs: reading public web pages"
+  },
+  {
+    "name": "needs: installs a tool",
+    "color": "d4c5f9",
+    "description": "Needs: a program installed. Your agent asks you first and skips it while you're away"
+  },
+  {
+    "name": "needs: several sittings",
+    "color": "d4c5f9",
+    "description": "Needs: more than one sitting. Each sitting does a part and the next carries on"
   }
 ]

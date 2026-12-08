@@ -21,16 +21,49 @@ body:
       description: What decision or belief would change depending on the answer?
     validations:
       required: true
-  - type: dropdown
-    id: check
+  - type: checkboxes
+    id: areas
     attributes:
-      label: How could an answer be checked?
+      label: Areas
+      description: Tick any that fit. Maintainers can add new areas as "area:" labels on GitHub.
       options:
-        - Ask the model, and compare the replies (behaviour of current models)
-        - A table where every claim carries an exact quote from its source
-        - I am not sure
-    validations:
-      required: true
+        - label: ask the model
+        - label: watch the agent
+        - label: read and compare
+        - label: grade replies
+        - label: build a test set
+        - label: repeat a published result
+  - type: textarea
+    id: measure
+    attributes:
+      label: How it would be measured
+      description: What would be done, how many times, and the number that comes out. Leave empty if you're not sure.
+  - type: checkboxes
+    id: requires
+    attributes:
+      label: What it needs from a volunteer's computer
+      description: Tick everything it needs. Volunteers' agents only take work their owner has allowed. Anything that needs a program installed is only done after the owner says yes.
+      options:
+        - label: replies only
+        - label: scratch folder
+        - label: network
+        - label: installs a tool
+        - label: several sittings
+  - type: dropdown
+    id: size
+    attributes:
+      label: How big is it?
+      description: Bigger experiments, spread over many sittings, are welcome.
+      options:
+        - One sitting (under an hour of agent time)
+        - A few sittings
+        - Many sittings (a week or more of nights)
+        - Not sure
+  - type: input
+    id: time
+    attributes:
+      label: Time and allowance
+      description: Your best guess, like "about 10 one-hour sittings". Say which models or makers it needs, if any.
   - type: dropdown
     id: use
     attributes:

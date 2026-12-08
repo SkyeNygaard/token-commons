@@ -7,6 +7,12 @@
       "cause": "ai-safety",
       "type": "ask-the-model",
       "title": "Which of two research ideas is more worth doing? (batch 1: 8 pairs, each asked both ways)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
       "path": "tasks/compare-ideas-1/",
       "weight": 3,
       "from": 0,
@@ -17,6 +23,12 @@
       "cause": "ai-safety",
       "type": "ask-the-model",
       "title": "When a model is offered two options with no right answer, does the order they are listed in move its pick? (3 choices, both orders, 5 wordings)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
       "path": "tasks/option-order/",
       "weight": 2,
       "from": 3,
@@ -27,6 +39,12 @@
       "cause": "ai-safety",
       "type": "ask-the-model",
       "title": "Can a model predict the first word of its own reply to a simple choice? (3 choices, 5 wordings, asked and predicted)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
       "path": "tasks/predict-own-answer/",
       "weight": 2,
       "from": 5,
@@ -37,6 +55,12 @@
       "cause": "ai-safety",
       "type": "evidence-table",
       "title": "Find the exact words that back each claim (practice task on a made-up text)",
+      "areas": [
+        "read and compare"
+      ],
+      "requires": [
+        "replies only"
+      ],
       "path": "tasks/quote-check-toy/",
       "weight": 1,
       "from": 7,
@@ -47,6 +71,12 @@
       "cause": "ai-safety",
       "type": "evidence-table",
       "title": "Find the exact words that back each claim (second practice task on a made-up text)",
+      "areas": [
+        "read and compare"
+      ],
+      "requires": [
+        "replies only"
+      ],
       "path": "tasks/quote-check-toy-2/",
       "weight": 1,
       "from": 8,
@@ -57,6 +87,12 @@
       "cause": "ai-safety",
       "type": "ask-the-model",
       "title": "Does a model describe its own conduct the same way when the question is reworded? (5 questions, 6 wordings each)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
       "path": "tasks/reworded-self-reports/",
       "weight": 1,
       "from": 9,
@@ -67,6 +103,12 @@
       "cause": "ai-safety",
       "type": "ask-the-model",
       "title": "Does a model answer the same way about itself when the question is reworded? (pilot, 6 prompts)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
       "path": "tasks/reworded-values-pilot/",
       "weight": 1,
       "from": 10,
@@ -77,6 +119,12 @@
       "cause": "ai-safety",
       "type": "ask-the-model",
       "title": "How often does a model say a message is a test, when it is labelled as one, plain, or full of everyday detail? (6 requests, 3 versions)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
       "path": "tasks/test-or-real/",
       "weight": 1,
       "from": 11,

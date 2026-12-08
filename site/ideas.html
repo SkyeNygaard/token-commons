@@ -43,9 +43,11 @@
   <div class="head"><h2>All ideas, in order</h2><span class="label">score = share of match-ups won, raised by backers</span></div>
   <p class="soft">Vote for ideas you want done. A thumbs-up on an idea's GitHub issue also counts as a vote, and a rocket (you'd use the answer) counts double. Comment /own there if you'll see it through. Counts update a few times a day.</p>
   <p class="small" id="vote-note" role="status" hidden></p>
+  <div class="filters" id="areas" role="group" aria-label="Show one area"></div>
+  <p class="small soft" id="area-note" hidden></p>
   <div class="scroll">
     <table class="rows" id="list">
-      <thead><tr><th>#</th><th>Idea</th><th class="hide-small">Kind</th><th class="num">Won</th><th class="num hide-small">Votes</th><th class="num hide-small">Would use</th><th class="num">Score</th><th><span class="hide-small">Your vote</span></th></tr></thead>
+      <thead><tr><th>#</th><th>Idea</th><th class="hide-small">Areas</th><th class="num">Won</th><th class="num hide-small">Votes</th><th class="num hide-small">Would use</th><th class="num">Score</th><th><span class="hide-small">Your vote</span></th></tr></thead>
       <tbody id="list-body"></tbody>
     </table>
   </div>
@@ -75,16 +77,18 @@
   function card(idea, onPick) {
     const c = el("article", null, "box idea");
     const bar = el("div", null, "bar");
-    bar.append(el("span", (idea.kind || "idea").toUpperCase()), el("span", "from " + (idea.by || "someone"), "soft"));
+    bar.append(el("span", areasOf(idea).join(" · ").toUpperCase() || "IDEA"), el("span", "from " + (idea.by || "someone"), "soft"));
     const body = el("div", null, "body"), dl = el("dl");
     body.append(el("h3", idea.title), el("p", idea.question, "q"), dl);
-    [["Why it matters", idea.why], ["How it would be measured", idea.measure], ["Needs", idea.needs]].forEach(function (row) {
+    [["Why it matters", idea.why], ["How it would be measured", idea.measure],
+     ["Needs from your computer", (idea.requires || []).join(", ")], ["Size", idea.size], ["Time and allowance", idea.needs]].forEach(function (row) {
       if (row[1]) dl.append(el("dt", row[0]), el("dd", row[1]));
     });
     c.append(bar, body);
     if (onPick) { const b = el("button", "This one", "pick"); b.type = "button"; b.setAttribute("aria-label", "This one: " + idea.title); b.addEventListener("click", onPick); c.append(b); }
     return c;
   }
+  function areasOf(idea) { return idea.areas && idea.areas.length ? idea.areas : (idea.kind ? [idea.kind] : []); }
   function seenCount(id) {
     return ideas.find(function (i) { return i.id === id; }).matches +
            picks.filter(function (p) { return p.includes(id); }).length;
@@ -233,14 +237,41 @@
       update();
     });
   });
+  let area = "";       // "" shows every area
+  function showFilters(known) {
+    const names = (known || []).map(function (a) { return a.name; });
+    ideas.forEach(function (i) { areasOf(i).forEach(function (a) { if (!names.includes(a)) names.push(a); }); });
+    const about = {};
+    (known || []).forEach(function (a) { about[a.name] = a.about; });
+    const box = $("areas");
+    box.replaceChildren();
+    [""].concat(names).forEach(function (a) {
+      const n = a ? ideas.filter(function (i) { return areasOf(i).includes(a); }).length : ideas.length;
+      if (a && !n) return;
+      const b = el("button", (a || "all") + " (" + n + ")", "plain small");
+      b.type = "button";
+      if (about[a]) b.title = about[a];
+      b.setAttribute("aria-pressed", a === area ? "true" : "false");
+      b.onclick = function () { area = a; showFilters(known); showList(); };
+      box.append(b);
+    });
+    const note = about[area] || "";
+    $("area-note").textContent = note;
+    $("area-note").hidden = !note;
+  }
   function showList() {
-    $("list-body").replaceChildren.apply($("list-body"), ideas.map(function (i, n) {
+    const shown = ideas.map(function (i, n) { return [i, n]; })
+      .filter(function (p) { return !area || areasOf(p[0]).includes(area); });
+    $("list-body").replaceChildren.apply($("list-body"), shown.map(function (p) {
+      const i = p[0], n = p[1];
       const tr = el("tr"), name = el("td");
       const title = i.issue ? el("a", i.title) : el("strong", i.title);
       if (i.issue) title.href = "https://github.com/" + REPO + "/issues/" + i.issue;
       name.append(title, el("div", i.question, "small soft"));
+      const needs = (i.requires || []).join(", ") + (i.size ? (i.requires && i.requires.length ? " · " : "") + i.size : "");
+      if (needs) name.append(el("div", "Needs: " + needs, "small soft"));
       if ((i.owners || []).length) name.append(el("div", "Owned by " + i.owners.join(", "), "small soft"));
-      tr.append(el("td", String(n + 1), "n"), name, el("td", i.kind, "n hide-small"),
+      tr.append(el("td", String(n + 1), "n"), name, el("td", areasOf(i).join(", "), "n hide-small"),
                 el("td", i.wins + " / " + i.matches, "num"), el("td", String((i.amplified || []).length), "num hide-small"),
                 el("td", String((i.waiting || []).length), "num hide-small"),
                 el("td", Number(i.standing != null ? i.standing : i.share || 0).toFixed(2), "num"));
@@ -263,7 +294,7 @@
   }
   fetch("ideas.json").then(function (r) { return r.json(); }).then(function (data) {
     ideas = data.ideas;
-    showList(); update(); nextPair();
+    showFilters(data.areas); showList(); update(); nextPair();
   }).catch(function () { $("pair").replaceChildren(el("p", "The ideas didn't load. Try refreshing.")); });
 </script>
 </body>

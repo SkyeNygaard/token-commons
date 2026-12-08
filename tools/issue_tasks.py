@@ -93,6 +93,10 @@ def read_issue(issue):
             "plan": None, "status": "open", "wants": min(5, max(1, int(wants.group(1)))) if wants else 2,
             "replies_per_prompt": 1, "model": "any model the plan includes without usage credits",
             "best_run_as": "bare calls (site/run.txt, section E)", "issue": issue["number"]}
+    for field, prefix in (("areas", commons.AREA), ("requires", commons.NEED)):
+        on_issue = commons.tagged(issue.get("labels", []), prefix)   # labels a maintainer set on GitHub
+        if on_issue:
+            task[field] = on_issue
     idea = form.get(F_IDEA)
     if not blank(idea):
         task["idea"] = commons.short(idea.strip().lstrip("#"), 40)

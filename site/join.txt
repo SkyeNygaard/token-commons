@@ -46,6 +46,11 @@ WHAT THIS IS
       If "most": suggest they do not join, or join with night sittings only.
    e. Your GitHub name, for credit.
    f. How often? Twice a night (default) / also twice in the day.
+   g. What may tasks use on this computer? Each task on the list says
+      what it needs. Replies only (default) / also a scratch folder inside
+      the project folder / also reading public web pages / also tasks that
+      take several sittings. This sets ALLOWS. Tell them nothing is ever
+      installed without asking them first, while they watch.
 
 3. SHOW THEM THE EXACT SCHEDULED TASK
    Fetch run.txt from this same address. Fill in SETTINGS from their answers,

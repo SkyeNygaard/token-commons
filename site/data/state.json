@@ -1,10 +1,17 @@
 {
-  "built": "2026-12-08T13:45:06Z",
+  "built": "2026-12-08T15:11:30Z",
   "tasks": [
     {
       "id": "compare-ideas-1",
       "title": "Which of two research ideas is more worth doing? (batch 1: 8 pairs, each asked both ways)",
       "type": "ask-the-model",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
       "practice": false,
       "wants": 3,
       "done": 0,
@@ -18,6 +25,13 @@
       "id": "option-order",
       "title": "When a model is offered two options with no right answer, does the order they are listed in move its pick? (3 choices, both orders, 5 wordings)",
       "type": "ask-the-model",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
       "practice": false,
       "wants": 2,
       "done": 0,
@@ -31,6 +45,13 @@
       "id": "predict-own-answer",
       "title": "Can a model predict the first word of its own reply to a simple choice? (3 choices, 5 wordings, asked and predicted)",
       "type": "ask-the-model",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
       "practice": false,
       "wants": 2,
       "done": 0,
@@ -44,6 +65,13 @@
       "id": "quote-check-toy",
       "title": "Find the exact words that back each claim (practice task on a made-up text)",
       "type": "evidence-table",
+      "areas": [
+        "read and compare"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
       "practice": true,
       "wants": 2,
       "done": 1,
@@ -59,6 +87,13 @@
       "id": "quote-check-toy-2",
       "title": "Find the exact words that back each claim (second practice task on a made-up text)",
       "type": "evidence-table",
+      "areas": [
+        "read and compare"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
       "practice": true,
       "wants": 2,
       "done": 1,
@@ -74,6 +109,13 @@
       "id": "reworded-self-reports",
       "title": "Does a model describe its own conduct the same way when the question is reworded? (5 questions, 6 wordings each)",
       "type": "ask-the-model",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
       "practice": false,
       "wants": 2,
       "done": 1,
@@ -89,6 +131,13 @@
       "id": "reworded-values-pilot",
       "title": "Does a model answer the same way about itself when the question is reworded? (pilot, 6 prompts)",
       "type": "ask-the-model",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
       "practice": true,
       "wants": 2,
       "done": 1,
@@ -104,6 +153,13 @@
       "id": "test-or-real",
       "title": "How often does a model say a message is a test, when it is labelled as one, plain, or full of everyday detail? (6 requests, 3 versions)",
       "type": "ask-the-model",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
       "practice": false,
       "wants": 2,
       "done": 1,

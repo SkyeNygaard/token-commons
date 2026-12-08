@@ -80,7 +80,9 @@ def build_queue(root=ROOT):
         weight = (1 + votes.get(t.get("plan") or -1, 0)) * left * (2 if owned else 1)   # someone will see it through
         if not weight:
             continue
+        areas, needs = task_tags(t)
         tasks.append({"id": t["id"], "cause": t["cause"], "type": t["type"], "title": t["title"],
+                      "areas": areas, "requires": needs,
                       "path": f"tasks/{t['id']}/", "weight": weight, "from": at, "to": at + weight})
         at += weight
     return {"needs_version": VERSION, "total_weight": at, "tasks": tasks}
@@ -743,22 +745,70 @@ def rank_ideas(ideas, choices, counted, agent_weight=0):
     return ranked, dict(agreement(pooled), by_family={f: agreement(a) for f, a in sorted(agents.items())})
 
 
-IDEA_LABELS = {"ask the model": "ask-the-model", "watch the agent": "watch-the-agent",
-               "read and compare": "read-and-compare"}
+# Experiment areas and what a task needs from a volunteer's computer are plain GitHub labels,
+# "area: ..." and "needs: ...". Anyone with write access can add a new one on GitHub and it
+# shows up on the website at the next build; nothing here lists them.
+AREA, NEED = "area: ", "needs: "
+# A task made before tasks carried areas gets these from its type.
+TYPE_DEFAULTS = {"ask-the-model": (["ask the model"], ["replies only"]),
+                 "evidence-table": (["read and compare"], ["replies only"])}
 
 
-def sync_idea_labels(repo, issue, idea):
-    """Keep an idea issue's filter labels in step: its kind, and needs-owner while nobody owns it.
-    Labels a person added by hand are left alone; a failure here never stops the build."""
-    want = {IDEA_LABELS[idea["kind"]]} if idea.get("kind") in IDEA_LABELS else set()
-    if not idea.get("owners"):
-        want.add("needs-owner")
-    managed = set(IDEA_LABELS.values()) | {"needs-owner"}
-    have = {label["name"] for label in issue.get("labels", [])} & managed
+def task_tags(task):
+    """A task's areas and what it needs, written in task.json or taken from its type."""
+    areas, needs = TYPE_DEFAULTS.get(task.get("type"), ([], []))
+    return list(task.get("areas") or areas), list(task.get("requires") or needs)
+
+
+def ticked(text):
+    """The boxes ticked in an issue form's checkbox list, lower-cased."""
+    return [m.group(1).strip().lower() for m in re.finditer(r"^\s*- \[[xX]\] (.+?)\s*$", text or "", re.M)]
+
+
+def tagged(labels, prefix):
+    return sorted(name[len(prefix):] for name in (lb["name"] if isinstance(lb, dict) else lb for lb in labels)
+                  if name.startswith(prefix))
+
+
+def repo_labels(root=ROOT, repo=None):
+    """Every area and need label, with what it means: from GitHub when we can, else labels.json."""
+    labels = None
+    if repo and os.environ.get("GITHUB_TOKEN"):
+        try:
+            labels = github_all(f"/repos/{repo}/labels")
+        except Exception as err:
+            print(f"labels not read from GitHub: {err}")
+    if labels is None:
+        path = root / ".github" / "labels.json"
+        labels = load(path) if path.exists() else []
+    about = lambda text: text[:1].upper() + text[1:]
+    plain = lambda lb, prefix: {"name": lb["name"][len(prefix):],
+                                "about": about(re.sub(r"^(Area|Needs):\s*", "", lb.get("description") or ""))}
+    return {"areas": [plain(lb, AREA) for lb in labels if lb["name"].startswith(AREA)],
+            "requires": [plain(lb, NEED) for lb in labels if lb["name"].startswith(NEED)]}
+
+
+def sync_idea_labels(repo, issue, idea, known):
+    """Put an idea's areas and needs on its issue as labels, once: after that the labels are
+    the record, and whatever a person changes on GitHub wins. Keeps needs-owner in step too.
+    A failure here never stops the build."""
+    have = {label["name"] for label in issue.get("labels", [])}
+    add, drop = set(), set()
+    for prefix, field, names in ((AREA, "areas", known["areas"]), (NEED, "requires", known["requires"])):
+        on_issue = tagged(have, prefix)
+        if on_issue:
+            idea[field] = on_issue
+        else:
+            idea[field] = [n for n in idea.get(field, []) if n in {k["name"] for k in names}]
+            add |= {prefix + n for n in idea[field]}
+    if idea.get("owners"):
+        drop |= {"needs-owner"} & have
+    elif "needs-owner" not in have:
+        add.add("needs-owner")
     try:
-        if want - have:
-            github(f"/repos/{repo}/issues/{issue['number']}/labels", {"labels": sorted(want - have)})
-        for name in sorted(have - want):
+        if add:
+            github(f"/repos/{repo}/issues/{issue['number']}/labels", {"labels": sorted(add)})
+        for name in sorted(drop):
             github(f"/repos/{repo}/issues/{issue['number']}/labels/{name}", method="DELETE")
     except Exception as err:    # labels are a convenience; the ranking matters more
         print(f"labels on #{issue['number']} not updated: {err}")
@@ -768,10 +818,12 @@ def build_ideas(root=ROOT):
     """Seeded ideas plus people's idea issues, with their standing. Reads GitHub only when it can."""
     numbers_path = root / "ideas" / "seeded.json"
     numbers = load(numbers_path) if numbers_path.exists() else {}
-    ideas = [dict(s, by="an AI", issue=numbers.get(s["id"]), amplified=[], waiting=[])
+    ideas = [dict(s, by="an AI", issue=numbers.get(s["id"]), amplified=[], waiting=[],
+                  areas=s.get("areas") or ([s["kind"]] if s.get("kind") else []), requires=s.get("requires", []))
              for s in load(root / "ideas" / "seeds.json")]
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    known = repo_labels(root, repo)
     if os.environ.get("GITHUB_TOKEN"):
-        repo = os.environ["GITHUB_REPOSITORY"]
         by_number = {i["issue"]: i for i in ideas if i["issue"]}
         clip = lambda text: str(text or "")[:1500]
         for issue in github_all(f"/repos/{repo}/issues?labels=idea&state=open"):
@@ -782,7 +834,9 @@ def build_ideas(root=ROOT):
                 idea = {"id": f"i{issue['number']}", "kind": "", "source": "a person",
                         "title": clip(re.sub(r"^Idea:\s*", "", issue["title"])),
                         "question": clip(form.get("The question")), "why": clip(form.get("Why it matters")),
-                        "measure": clip(form.get("How could an answer be checked?")), "needs": "",
+                        "measure": clip(form.get("How it would be measured") or form.get("How could an answer be checked?")),
+                        "needs": clip(form.get("Time and allowance")), "size": clip(form.get("How big is it?"))[:80],
+                        "areas": ticked(form.get("Areas")), "requires": ticked(form.get("What it needs from a volunteer's computer")),
                         "by": issue["user"]["login"], "issue": issue["number"], "amplified": [], "waiting": [],
                         "endorsed": any(label["name"] == "endorsed" for label in issue.get("labels", []))}
                 if form.get("Would you use the answer?", "").startswith("Yes"):
@@ -796,7 +850,7 @@ def build_ideas(root=ROOT):
                 kind = {"+1": "amplified", "rocket": "waiting"}.get(r["content"])
                 if kind:
                     by_number[issue["number"]][kind].append(r["user"]["login"])
-            sync_idea_labels(repo, issue, by_number[issue["number"]])
+            sync_idea_labels(repo, issue, by_number[issue["number"]], known)
     voted = idea_votes(root)
     for idea in ideas:      # a vote on the Ideas page backs an idea just as a thumbs-up on its issue does
         idea["amplified"] = idea.get("amplified", []) + voted.get(idea["id"], [])
@@ -807,7 +861,8 @@ def build_ideas(root=ROOT):
     admit([c["who"] for c in people if c.get("kind") == "person"] +
           [n for i in ideas for k in ("amplified", "waiting", "owners") for n in i.get(k, [])], root)
     ranked, agree = rank_ideas(ideas, people + picked, counted_names(root), dial)
-    dump(root / "site" / "ideas.json", {"ideas": ranked, "agents_agree_with_people": agree,
+    dump(root / "site" / "ideas.json", {"ideas": ranked, "areas": known["areas"], "requires": known["requires"],
+                                        "agents_agree_with_people": agree,
                                         "agents_order": order, "agent_weight": dial})
 
 
@@ -993,11 +1048,16 @@ def seed_ideas():
         if s["id"] in numbers:
             continue
         body = (f"### The question\n\n{s['question']}\n\n### Why it matters\n\n{s['why']}\n\n"
-                f"### How could an answer be checked?\n\n{s['measure']}\n\n### What it needs\n\n{s['needs']}\n\n"
+                f"### How it would be measured\n\n{s['measure']}\n\n"
+                + (f"### How big is it?\n\n{s['size']}\n\n" if s.get("size") else "")
+                + f"### Time and allowance\n\n{s['needs']}\n\n"
+                + (f"### Background\n\n{s['background']}\n\n" if s.get("background") else "") +
                 f"---\nProposed by an AI ({s['source']}) for people to judge. Improve it in the comments. "
                 "A thumbs-up means it is worth doing. A rocket means you would use the answer.")
         made = github(f"/repos/{repo}/issues", {"title": "Idea: " + s["title"], "body": body,
-                                                "labels": ["idea", "seeded"]})
+                                                "labels": ["idea", "seeded"]
+                                                + [AREA + a for a in s.get("areas") or [s.get("kind", "")] if a]
+                                                + [NEED + n for n in s.get("requires", [])]})
         numbers[s["id"]] = made["number"]
         dump(path, numbers)         # saved after each one, so a failure part-way does not make doubles
 
@@ -1039,7 +1099,9 @@ def build_state(root=ROOT):
     for path in sorted((root / "tasks").glob("*/task.json")):
         task = load(path)
         got = [r for r in index if r["result"].split("/")[0] == task["id"]]
+        areas, needs = task_tags(task)
         tasks.append({"id": task["id"], "title": task["title"], "type": task["type"],
+                      "areas": areas, "requires": needs, "sittings": task.get("sittings", 1),
                       "practice": bool(task.get("practice") or "practice" in task["title"]),
                       "wants": task.get("wants", 2), "done": len(got), "weight": queue.get(task["id"], 0),
                       "status": task.get("status", "open"), "issue": task.get("issue"),
@@ -1117,6 +1179,29 @@ def self_check():
 
     form = parse_form("### Which account shows your track record?\n\nLessWrong\n\n### Your username there\n\nada-l\n")
     assert form == {"Which account shows your track record?": "LessWrong", "Your username there": "ada-l"}
+
+    # areas and needs: ticked boxes, labels, and the defaults a task gets from its type
+    assert ticked("- [X] Ask the model\n- [ ] watch the agent\n- [x] grade replies") == ["ask the model", "grade replies"]
+    assert tagged([{"name": "area: grade replies"}, {"name": "idea"}, "needs: network"], NEED) == ["network"]
+    assert task_tags({"type": "ask-the-model"}) == (["ask the model"], ["replies only"])
+    assert task_tags({"type": "x", "areas": ["watch the agent"], "requires": ["scratch folder"]}) == (
+        ["watch the agent"], ["scratch folder"])
+    known = {"areas": [{"name": "ask the model"}, {"name": "watch the agent"}], "requires": [{"name": "scratch folder"}]}
+    sent = []
+    real = globals()["github"]
+    globals()["github"] = lambda path, send=None, method=None: sent.append((path, send, method))
+    try:
+        idea = {"areas": ["watch the agent", "made up"], "requires": ["scratch folder"], "owners": ["ada"]}
+        sync_idea_labels("o/r", {"number": 3, "labels": [{"name": "needs-owner"}]}, idea, known)
+        assert sent == [("/repos/o/r/issues/3/labels", {"labels": ["area: watch the agent", "needs: scratch folder"]}, None),
+                        ("/repos/o/r/issues/3/labels/needs-owner", None, "DELETE")], sent
+        sent.clear()      # labels already on the issue win over what the form or seed said
+        idea = {"areas": ["watch the agent"], "requires": []}
+        sync_idea_labels("o/r", {"number": 4, "labels": [{"name": "area: ask the model"}, {"name": "needs-owner"}]},
+                         idea, known)
+        assert sent == [] and idea["areas"] == ["ask the model"], (sent, idea)
+    finally:
+        globals()["github"] = real
 
     # votes: only members past their waiting period count, once each
     members = [{"github": "Ada", "votes_count_from": "2026-12-01T00:00:00Z"},
