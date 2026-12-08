@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HERE = "SkyeNygaard/token-commons"
 
-# Working notes that do not go public (docs/history/design-notes.md §17, part 1).
+# Working notes that do not go public.
 PRIVATE = ("research/", "posts/", "tests/cloud-probe/", "local/")
 
 # Things that must never be published. Each is (what it is, pattern).

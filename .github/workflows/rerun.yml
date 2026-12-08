@@ -1,6 +1,6 @@
 name: Re-run a study
 # Runs a study's code/run.sh in a fresh copy of its branch and checks that it
-# re-creates the study's tables exactly (docs/history/design-notes.md §19). By hand only, so only
+# re-creates the study's tables exactly. By hand only, so only
 # people who can write to the repository can start it.
 #
 # This is the one place the project runs code from a study, so the job has no

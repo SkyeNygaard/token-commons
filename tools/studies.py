@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Token Commons: studies and findings (docs/history/design-notes.md §19). Standard library only.
+"""Token Commons: studies and findings. Standard library only.
 
 A study is one piece of research, worked on in the open on a branch named
 study/<id>. People and their agents add to it through pull requests into that

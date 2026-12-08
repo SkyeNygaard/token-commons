@@ -11,7 +11,7 @@
 // Picks are stored under a code worked out from a key the browser keeps to
 // itself, and under the sender's GitHub name if they signed in with GitHub
 // (signin.js). The project's Ideas job copies them into the public
-// choices.jsonl; only signed-in people who qualify count (docs/history/design-notes.md §20).
+// choices.jsonl; only signed-in people who qualify count.
 //   POST /api/notes    {"study", "kind", "text", "name"?}     -> {"id"}   a reader adds to a study
 //   GET  /api/notes?after=N                                   -> {"notes": [...]}  for the job that
 //                                                                forwards them to GitHub

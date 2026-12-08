@@ -1,6 +1,6 @@
 #!/bin/sh
 # One-time setup of the tracking backend on the free "Token Commons"
-# Cloudflare account (docs/history/design-notes.md §17). Safe to run again.
+# Cloudflare account. Safe to run again.
 set -e
 cd "$(dirname "$0")/.."
 if grep -q SET_BY_SETUP_SCRIPT wrangler.jsonc; then

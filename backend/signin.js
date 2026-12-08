@@ -16,7 +16,7 @@
 // made from GITHUB_CLIENT_SECRET, so no database is involved.
 //
 // Set up: GITHUB_CLIENT_ID and CALLBACK_ORIGIN in wrangler.jsonc "vars", and
-// `npx wrangler secret put GITHUB_CLIENT_SECRET` (docs/history/design-notes.md §20).
+// `npx wrangler secret put GITHUB_CLIENT_SECRET`.
 
 const DAY = 86400;
 const SESSION_DAYS = 90;

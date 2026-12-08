@@ -1,6 +1,6 @@
 name: Studies
 # A study is research done on a branch named study/<id>; once its leads say it
-# is ready and a curator merges it, it is a finding on main (docs/history/design-notes.md §19).
+# is ready and a curator merges it, it is a finding on main.
 #
 # This job starts studies from the "Start a study" form, acts on /check,
 # /merge and /ready comments in pull requests, and turns merged studies into

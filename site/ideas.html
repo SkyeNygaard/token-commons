@@ -137,7 +137,7 @@
   // A few clicks in a row go as one sending, so the site's limit of a few sends a minute isn't hit.
   const voted = new Set(stored("voted"));
   let changed = {}, timer = null;
-  // Signing in with GitHub is what makes picks and votes count (docs/history/design-notes.md §20).
+  // Signing in with GitHub is what makes picks and votes count.
   let me = { login: null, signin: false };
   function signInLink(text) {
     const a = el("a", text);
