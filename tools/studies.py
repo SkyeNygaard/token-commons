@@ -290,7 +290,7 @@ def check_ledger(folder, root=ROOT):
         if "corrects" in entry:
             earlier = entry["corrects"]
             fixed = read_ledger(folder / "ledger" / earlier) if isinstance(earlier, str) and LEDGER_NAME.fullmatch(earlier) \
-                and earlier < path.name else None
+                and ledger_order(folder / "ledger" / earlier) < ledger_order(path) else None
             if not fixed or fixed.get("who") != entry.get("who"):
                 problems.append(f"{label}: \"corrects\" names an earlier ledger file of the same person")
         reads = entry.get("read", [])
@@ -601,11 +601,17 @@ def citation_cff(study, root=ROOT):
     return "\n".join(lines) + "\n"
 
 
+def ledger_order(path):
+    """Ledger files by date, then person, then in the order written: 2026-12-08-ada.json before -2, -3."""
+    m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})-(.+?)(?:-(\d+))?\.json", Path(path).name)
+    return (m.group(1), m.group(2), int(m.group(3) or 1)) if m else (Path(path).name, "", 0)
+
+
 def contributions(folder):
     """Who did what, from the ledger: the "author contributions" a paper lists. The ledger is never
     changed, so a wrong description is fixed by a later entry that "corrects" it: its words are shown
     in the earlier entry's place, and both files stay in the record."""
-    paths = sorted((folder / "ledger").glob("*.json")) if (folder / "ledger").is_dir() else []
+    paths = sorted((folder / "ledger").glob("*.json"), key=ledger_order) if (folder / "ledger").is_dir() else []
     entries = {path.name: read_ledger(path) or {} for path in paths}
     fixes = {e["corrects"]: e for e in entries.values() if isinstance(e.get("corrects"), str)
              and entries.get(e["corrects"], {}).get("who") == e.get("who")}
