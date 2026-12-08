@@ -64,11 +64,13 @@
   <form id="idea-form" class="box c7">
     <div class="body">
       <h2>Suggest an idea</h2>
-      <p class="soft">Ideas are sorted into areas, like asking models questions or watching what an agent does in a scratch folder. Big experiments that take many nights are welcome. On GitHub you'll say which areas fit and what it needs from a contributor's computer.</p>
+      <p class="soft">Big experiments that take many nights are welcome. On GitHub you'll say what part you want to play, then a curator sorts it into areas.</p>
       <label for="question">The question <span class="hint">As specific as you can.</span></label>
       <textarea id="question" name="question" required></textarea>
-      <label for="why">Why it matters <span class="hint">What would you decide or believe differently depending on the answer?</span></label>
+      <label for="why">Why it matters <span class="hint">What would someone decide or believe differently, depending on the answer?</span></label>
       <textarea id="why" name="why" required></textarea>
+      <label for="how">How you'd find out <span class="hint">Optional. What an agent would do, and what result would settle it.</span></label>
+      <textarea id="how" name="how"></textarea>
       <div class="actions">
         <button type="submit">Continue on GitHub</button>
         <span class="small soft">Opens a public GitHub issue with your text filled in.</span>
@@ -174,6 +176,8 @@
     let title = question.replace(/\s+/g, " ");
     if (title.length > 70) title = title.slice(0, 70).replace(/\s+\S*$/, "") + "…";
     const fields = new URLSearchParams({ template: "idea.yml", title: "Idea: " + title, question: question, why: why });
+    const how = String(form.get("how") || "").trim();
+    if (how) fields.set("how", how);
     const url = "https://github.com/" + REPO + "/issues/new?" + fields;
     // GitHub refuses a link much longer than this, and the form would arrive empty.
     if (url.length > 7000) { note.textContent = "That's longer than GitHub can take from here. Please shorten it; you can add detail on GitHub."; return; }
