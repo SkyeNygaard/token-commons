@@ -18,7 +18,7 @@ SETTINGS (filled in at joining)
   USAGE_FROM  = {how you read the usage figures and the pay-as-you-go setting
                 when the contributor joined, so that a fresh session can do the same}
   ALLOWS      = {replies only}   what a task may use on this computer: any of
-                replies only, scratch folder, network, several sittings. If this
+                replies only, scratch folder, network, several runs. If this
                 line is missing, it is: replies only.
 
 RULES THAT NOTHING OVERRIDES

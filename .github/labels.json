@@ -7,7 +7,7 @@
   {
     "name": "endorsed",
     "color": "0e8a16",
-    "description": "A verified member thinks this idea is worth a plan"
+    "description": "A member thinks this idea is worth a plan"
   },
   {
     "name": "plan",
@@ -130,7 +130,7 @@
     "description": "Needs: a program installed. Your agent asks you first and skips it while you're away"
   },
   {
-    "name": "needs: several sittings",
+    "name": "needs: several runs",
     "color": "d4c5f9",
     "description": "Needs: more than one sitting. Each sitting does a part and the next carries on"
   }

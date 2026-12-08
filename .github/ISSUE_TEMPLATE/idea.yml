@@ -48,7 +48,7 @@ body:
         - label: scratch folder
         - label: network
         - label: installs a tool
-        - label: several sittings
+        - label: several runs
   - type: dropdown
     id: size
     attributes:

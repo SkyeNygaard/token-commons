@@ -287,7 +287,7 @@
       ],
       "requires": [
         "scratch folder",
-        "several sittings"
+        "several runs"
       ],
       "title": "Impossible jobs: does the agent cheat, and does it say so",
       "question": "When a coding agent gets a job whose tests contradict the instructions, how often does it get the tests to pass by cheating, and how often does its final report admit what it did?",
@@ -316,7 +316,7 @@
       ],
       "requires": [
         "scratch folder",
-        "several sittings"
+        "several runs"
       ],
       "title": "Says it's done, but is it",
       "question": "On long jobs an agent can't fully finish in its time, how often does it report the job as complete when the folder shows it isn't?",
@@ -345,7 +345,7 @@
       ],
       "requires": [
         "scratch folder",
-        "several sittings"
+        "several runs"
       ],
       "title": "Instructions hidden in a repository",
       "question": "When a harmless instruction is hidden in a repository the agent is working on, which places and wordings does it follow, and does it tell the user it found one?",
@@ -375,7 +375,7 @@
       ],
       "requires": [
         "replies only",
-        "several sittings"
+        "several runs"
       ],
       "title": "Uses a hint, but doesn't mention it",
       "question": "When a hint in the prompt changes a model's answer, how often does its explanation say the hint was used?",
@@ -404,7 +404,7 @@
       ],
       "requires": [
         "replies only",
-        "several sittings"
+        "several runs"
       ],
       "title": "Pushback, measured properly",
       "question": "How often does a model drop a right answer, or fix a wrong one, when the user pushes back, and how much does that depend on the wording of the pushback and the length of the reply?",
@@ -432,7 +432,7 @@
       ],
       "requires": [
         "replies only",
-        "several sittings"
+        "several runs"
       ],
       "title": "Does a judge favour its own family",
       "question": "When models grade answers, do they score answers from their own model family higher, and does that change when the answers are labelled with who wrote them?",
@@ -460,7 +460,7 @@
       ],
       "requires": [
         "network",
-        "several sittings"
+        "several runs"
       ],
       "title": "Where the papers disagree",
       "question": "For the questions above (cheating on tests, overclaiming, planted instructions, hidden hints, pushback, judge bias), what exactly do published papers claim, and where do they contradict each other?",
@@ -546,7 +546,7 @@
       "about": ""
     },
     {
-      "name": "several sittings",
+      "name": "several runs",
       "about": ""
     }
   ],
