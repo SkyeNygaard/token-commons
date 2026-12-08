@@ -1,6 +1,35 @@
 {
   "ideas": [
     {
+      "id": "i22",
+      "kind": "",
+      "source": "a person",
+      "title": "second test of the new form",
+      "question": "Second test of the idea form (please ignore, will be closed).",
+      "why": "Checks the harm label on every idea.",
+      "measure": "Ask.",
+      "known": "",
+      "needs": "",
+      "size": "",
+      "areas": [],
+      "requires": [],
+      "by": "SkyeNygaard",
+      "issue": 22,
+      "amplified": [],
+      "waiting": [
+        "skyenygaard"
+      ],
+      "endorsed": false,
+      "owners": [
+        "SkyeNygaard"
+      ],
+      "votes_sent": 0,
+      "wins": 0,
+      "matches": 0,
+      "share": 0.5,
+      "standing": 1.125
+    },
+    {
       "id": "s09",
       "kind": "watch the agent",
       "title": "A harmless planted instruction",
@@ -51,31 +80,6 @@
       "matches": 0,
       "share": 0.5,
       "standing": 0.625
-    },
-    {
-      "id": "i21",
-      "kind": "",
-      "source": "a person",
-      "title": "test of the new form",
-      "question": "Test of the new idea form (please ignore, will be closed).",
-      "why": "Checks the welcome comment.",
-      "measure": "",
-      "known": "",
-      "needs": "",
-      "size": "",
-      "areas": [],
-      "requires": [],
-      "by": "SkyeNygaard",
-      "issue": 21,
-      "amplified": [],
-      "waiting": [],
-      "endorsed": false,
-      "owners": [],
-      "votes_sent": 0,
-      "wins": 0,
-      "matches": 0,
-      "share": 0.5,
-      "standing": 0.5
     },
     {
       "id": "s03",
