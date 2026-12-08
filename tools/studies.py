@@ -820,6 +820,14 @@ AGENT_LOGINS = {"claude", "codex", "copilot", "gemini"}      # commit co-authors
 def credits_from_github(study_id):
     """The pull request that brought the study to main, and everyone whose work went into it."""
     names, pr = [], None
+    if os.environ.get("GITHUB_SHA"):          # the pull request that was just merged, from any branch
+        for p in api(f"/repos/{repo()}/commits/{os.environ['GITHUB_SHA']}/pulls"):
+            if p.get("merged_at") and p["base"]["ref"] == "main" and any(
+                    f["filename"].startswith(f"studies/{study_id}/")
+                    for f in api(f"/repos/{repo()}/pulls/{p['number']}/files?per_page=100")):
+                pr = p["number"]
+                names.append(p["user"]["login"])
+                break
     for p in api(f"/repos/{repo()}/pulls?state=closed&base=main&per_page=100"):
         if p["head"]["ref"] == f"study/{study_id}" and p.get("merged_at"):
             pr = pr or p["number"]
@@ -827,12 +835,6 @@ def credits_from_github(study_id):
                       if c.get("author")]
             names.append(p["user"]["login"])
             break
-    if pr is None and os.environ.get("GITHUB_SHA"):          # a new version can come from any branch
-        for p in api(f"/repos/{repo()}/commits/{os.environ['GITHUB_SHA']}/pulls"):
-            if p.get("merged_at"):
-                pr = p["number"]
-                names.append(p["user"]["login"])
-                break
     for p in api(f"/repos/{repo()}/pulls?state=closed&base=study/{study_id}&per_page=100"):
         if p.get("merged_at"):
             names.append(p["user"]["login"])
