@@ -602,9 +602,9 @@ def citation_cff(study, root=ROOT):
 
 
 def ledger_order(path):
-    """Ledger files in the order they were written: by date, and 2026-12-08-ada.json before -2, -3."""
+    """Ledger files by date, then person, then in the order written: 2026-12-08-ada.json before -2, -3."""
     m = re.fullmatch(r"(\d{4}-\d{2}-\d{2})-(.+?)(?:-(\d+))?\.json", Path(path).name)
-    return (m.group(1), int(m.group(3) or 1), m.group(2)) if m else (Path(path).name, 0, "")
+    return (m.group(1), m.group(2), int(m.group(3) or 1)) if m else (Path(path).name, "", 0)
 
 
 def contributions(folder):
