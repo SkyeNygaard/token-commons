@@ -346,3 +346,17 @@ test("a cancelled sign-in goes back to the page", async () => {
   const back = await req(e, "GET", CB + "/api/callback?error=access_denied&state=" + encodeURIComponent(state));
   assert.equal(back.headers.get("location"), SITE + "/ideas.html#signin-failed=cancelled");
 });
+
+test("a GitHub page left open too long goes back to the page, not an error", async () => {
+  const e = signinEnv();
+  const go = await req(e, "GET", SITE + "/api/login?back=/ideas");
+  const state = new URL(go.headers.get("location")).searchParams.get("state");
+  const real = Date.now;
+  Date.now = () => real() + 31 * 60000;
+  try {
+    const back = await req(e, "GET", CB + "/api/callback?code=x&state=" + encodeURIComponent(state));
+    assert.equal(back.headers.get("location"), SITE + "/ideas#signin-failed=expired");
+  } finally {
+    Date.now = real;
+  }
+});

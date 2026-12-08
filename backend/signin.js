@@ -48,7 +48,7 @@ async function seal(env, kind, body, seconds) {
   return data + "." + b64u(sig);
 }
 
-async function open(env, kind, token) {
+async function open(env, kind, token, anyAge = false) {
   if (typeof token !== "string" || token.length > 2000 || !signinReady(env)) return null;
   const [data, sig] = token.split(".");
   if (!data || !sig) return null;
@@ -56,7 +56,7 @@ async function open(env, kind, token) {
     const ok = await crypto.subtle.verify("HMAC", await hmacKey(env), unb64u(sig), enc.encode(data));
     if (!ok) return null;
     const body = JSON.parse(new TextDecoder().decode(unb64u(data)));
-    return body.k === kind && body.e > now() ? body : null;
+    return body.k === kind && (anyAge || body.e > now()) ? body : null;
   } catch {
     return null;
   }
@@ -102,17 +102,19 @@ async function login(request, env) {
   if (!sites(env).includes(url.origin)) return reply({ error: "unknown site" }, 400);
   const back = url.searchParams.get("back") || "/ideas.html";
   const nonce = hex(16);
-  const state = await seal(env, "state", { o: url.origin, b: BACK.test(back) && !back.startsWith("//") ? back : "/ideas.html", n: nonce }, 600);
+  const state = await seal(env, "state", { o: url.origin, b: BACK.test(back) && !back.startsWith("//") ? back : "/ideas.html", n: nonce }, 1800);
   const to = new URL("https://github.com/login/oauth/authorize");
   to.search = new URLSearchParams({ client_id: env.GITHUB_CLIENT_ID, redirect_uri: env.CALLBACK_ORIGIN + "/api/callback",
                                     state, allow_signup: "true" });
-  return redirect(to.toString(), [cookie("tc_nonce", nonce, 600, "/api")]);
+  return redirect(to.toString(), [cookie("tc_nonce", nonce, 1800, "/api")]);
 }
 
 async function callback(request, env, fetcher) {
   const url = new URL(request.url);
-  const s = await open(env, "state", url.searchParams.get("state"));
+  const s = await open(env, "state", url.searchParams.get("state"), true);
   if (!s || !sites(env).includes(s.o)) return reply({ error: "sign-in expired, try again" }, 400);
+  // A GitHub page left open too long: go back to the page, which says to try again.
+  if (s.e <= now()) return redirect(s.o + s.b + "#signin-failed=expired");
   const back = (problem) => redirect(s.o + s.b + "#signin-failed=" + problem);
   const code = url.searchParams.get("code");
   if (!code) return back("cancelled");

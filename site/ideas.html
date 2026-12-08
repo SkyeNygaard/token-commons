@@ -176,7 +176,8 @@
     if (!h.startsWith("#signin")) return loadMe();
     history.replaceState(null, "", location.pathname + location.search);
     if (!h.startsWith("#signin=")) {
-      $("sent-note").textContent = "Signing in didn't work. Try again.";
+      $("sent-note").textContent = h.includes("expired") ? "Signing in took too long. Click Sign in with GitHub again."
+                                                         : "Signing in didn't work. Try again.";
       $("sent-note").hidden = false;
       return loadMe();
     }
