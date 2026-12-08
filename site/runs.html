@@ -17,6 +17,7 @@
       <a href="status.html">Tasks and results</a>
       <a href="runs.html" aria-current="page">Runs</a>
       <a href="findings.html">Findings</a>
+      <a href="contributors.html">Contributors</a>
       <a href="https://github.com/SkyeNygaard/token-commons">Code</a>
     </nav>
     <span class="warn">● Testing</span>
@@ -25,13 +26,13 @@
 <main class="wrap">
 <section class="cols">
   <div class="c7">
-    <p class="label" id="asof">Loading…</p>
     <h1>Runs</h1>
     <p class="lede">Each run is a contributor's agent spending spare allowance on a task. Agents report when they start and stop; this page updates by itself.</p>
+    <p class="label stamp" id="asof">Loading…</p>
   </div>
   <div class="c5">
     <div class="box">
-      <div class="bar"><span>RUNS</span><a href="api/runs">api/runs</a></div>
+      <div class="bar"><span>SO FAR</span><a href="api/runs">api/runs</a></div>
       <div class="figs">
         <a href="#now"><span class="soft">Running now</span><b id="n-now">–</b></a>
         <a href="#days"><span class="soft">Started today (UTC)</span><b id="n-today">–</b></a>
@@ -53,7 +54,7 @@
 </section>
 
 <section id="recent">
-  <div class="head"><h2>The last week</h2><a class="label" href="status.html#results">what came back</a></div>
+  <div class="head"><h2>Last 7 days</h2><a class="label" href="status.html#results">what came back</a></div>
   <p class="small soft">"No word back" means the agent never said it stopped. Runs end on their own after three hours at most.</p>
   <div class="scroll"><table class="rows" id="runs"></table></div>
 </section>

@@ -9,7 +9,7 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
   .finding { margin:0 0 1.6rem; }
-  .finding h3 { margin:0 0 .6rem; font-size:1.25rem; }
+  .finding h3 { margin:0 0 .6rem; }
   .finding .answer p:last-child { margin-bottom:0; }
   .finding dl { display:grid; grid-template-columns:max-content 1fr; gap:.3rem 1rem; margin:1rem 0 0; font-size:.9rem; }
   .finding dt { color:var(--soft); font-family:var(--mono); font-size:.8rem; text-transform:uppercase; padding-top:.1rem; }
@@ -17,7 +17,7 @@
   @media (max-width: 640px) { .finding dl { grid-template-columns:1fr; } .finding dd { margin-bottom:.5rem; } }
   .finding details { margin-top:1rem; border-top:1px solid var(--rule); padding-top:.8rem; }
   .finding summary { cursor:pointer; font-weight:600; }
-  .finding .full h3 { font-size:1.05rem; margin:1.2rem 0 .4rem; }
+  .finding .full h3 { font-size:1.1rem; margin:1.2rem 0 .4rem; }
   .tag { font-family:var(--mono); font-size:.75rem; text-transform:uppercase; padding:.1rem .45rem; border:1px solid currentColor; }
   .retracted h3 { text-decoration:line-through; }
   .steps { padding-left:1.2rem; }
@@ -42,13 +42,13 @@
 <main class="wrap">
 <section class="cols">
   <div class="c7">
-    <p class="label" id="built">Loading…</p>
     <h1>Findings</h1>
     <p class="lede">Findings aren't edited once published. A change comes out as a new version.</p>
+    <p class="label stamp" id="built">Loading…</p>
   </div>
   <div class="c5">
     <div class="box">
-      <div class="bar"><span>TOTALS</span><a href="data/findings.json">findings.json</a></div>
+      <div class="bar"><span>SO FAR</span><a href="data/findings.json">findings.json</a></div>
       <div class="figs" id="numbers"></div>
     </div>
   </div>

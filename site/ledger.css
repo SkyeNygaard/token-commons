@@ -41,6 +41,7 @@ p { max-width:68ch; }
 .top .name .mark { width:1.25rem; height:1.25rem; flex:none; }
 .top [aria-current] { color:var(--ink); font-weight:600; }
 .top .warn { color:var(--warn); }
+@media (max-width: 640px) { .top nav .name { flex-basis:100%; } }
 
 /* sections */
 section { padding:3rem 0 0; }
@@ -49,6 +50,7 @@ section { padding:3rem 0 0; }
 .c7 { grid-column:span 7; } .c5 { grid-column:span 5; } .c12 { grid-column:span 12; }
 @media (max-width: 860px) { .c7, .c5 { grid-column:span 12; } }
 .lede { font-size:1.15rem; color:var(--soft); }
+.stamp { margin:0; }
 footer { margin-top:4rem; border-top:1px solid var(--ink); padding:1.2rem 0 3rem; font-size:.9rem; color:var(--soft); }
 
 /* boxes */
@@ -96,6 +98,7 @@ button.vote[aria-pressed="true"] { background:var(--accent); border-color:var(--
 /* numbered terms */
 .terms { list-style:none; padding:0; margin:0; border-top:1px solid var(--ink); }
 .terms li { display:grid; grid-template-columns:2.6rem 1fr; padding:.8rem 0; border-bottom:1px solid var(--rule); max-width:none; }
+.head + .terms { border-top:0; }
 .terms li::before { content:attr(data-n); font-family:var(--mono); }
 
 /* meters and check stages */
@@ -110,7 +113,7 @@ button.vote[aria-pressed="true"] { background:var(--accent); border-color:var(--
 .pair { display:grid; grid-template-columns:repeat(auto-fit, minmax(18rem, 1fr)); gap:1.5rem; margin-top:1.2rem; }
 .idea { display:flex; flex-direction:column; }
 .idea .body { flex-grow:1; }
-.idea h3 { font-size:1.35rem; }
+
 .idea .q { font-size:1.05rem; margin:.4rem 0 .8rem; }
 .idea dl { margin:0; }
 .idea dt { font:.75rem var(--mono); color:var(--soft); text-transform:uppercase; margin-top:.6rem; }
