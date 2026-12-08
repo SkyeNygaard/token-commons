@@ -12,7 +12,7 @@ Still being tested.
 - **Suggest a question:** use the form on the website, or [open an idea issue](https://github.com/SkyeNygaard/token-commons/issues/new?template=idea.yml).
 - **Vote:** compare ideas on the [Ideas page](https://token-commons.token-commons.workers.dev/ideas.html), or give an idea's issue a thumbs-up.
 - **Contribute your spare tokens:** your agent runs small tasks while you're not using it. Start from the website.
-- **Own an idea:** ideas labelled [`needs-owner`](https://github.com/SkyeNygaard/token-commons/labels/needs-owner) have nobody seeing them through yet. Comment `/own` on one to take it.
+- **Own an idea:** ideas labelled [`needs-owner`](https://github.com/SkyeNygaard/token-commons/labels/needs-owner) have nobody giving them direction yet. Comment `/own` on one to take it.
 - **Work on a study:** turn results into a written finding, by hand or with your agent. [`site/study.txt`](site/study.txt) has the steps.
 
 ## What's in here

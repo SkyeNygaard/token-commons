@@ -61,3 +61,12 @@ jobs:
             git pull -q --rebase origin main
             git push -q origin HEAD:main
           fi
+      - name: Answer an /own or /drop comment
+        if: github.event_name == 'issue_comment' && github.event.action == 'created'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: python3 tools/commons.py reply-own

@@ -42,7 +42,9 @@ matters to the research, so you will record it exactly.
    only. In ledger.json:
      - "watched": true
      - "tool": the name of the tool you are
-     - "model": your model's name exactly as your tool reports it
+     - "model": the full model id with its version, like claude-sonnet-5-5,
+       of the model that wrote the result (for ask-the-model, the fresh
+       copy's model). Never an alias like "sonnet".
      - "family": "claude", "gpt", "gemini" or "other"
      - "readings": what you read in step 3, before and after the task. If you
        could not read usage, write "readings": [] and "usage_unreadable": true.
