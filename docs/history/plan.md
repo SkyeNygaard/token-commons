@@ -1,15 +1,17 @@
 # Token Commons: plan
 
+> **A working record from December 2026, kept for its reasoning and test results. Parts are out of date. For how things work now, see [DESIGN.md](../../DESIGN.md).**
+
 *Working name. Drafted 2026-12-07. Mode: **Frontier**, meaning we choose what to
 build before building any of it. Sources and numbers are in
 research/ecosystem.md. The forum-post plan is in
 posts/forum-post-plan.md.*
 
-> **Updated later the same day.** [DESIGN.md](DESIGN.md) (version 3) replaces
+> **Updated later the same day.** [design-notes.md](design-notes.md) (version 3) replaces
 > sections 5, 6, 7 and 11 below: joining with one message to your agent and
 > nothing installed, the rule for when donated work may run, how often, how
 > tasks are handed out, and the build order. It also adds a task type this plan
-> lacked: experiments done by calling models ("ask the model", DESIGN.md §8).
+> lacked: experiments done by calling models ("ask the model", design-notes.md §8).
 > The reasons for the project, the check contracts (§2), voting (§3),
 > membership (§4) and cause packs (§10) stand.
 
@@ -152,7 +154,7 @@ for the human reviewer).
 
 **What volunteers' agents can't do here:** anything needing a GPU cluster, and
 anything needing paid model calls. The project uses only what a
-subscription includes (DESIGN.md §4).
+subscription includes (design-notes.md §4).
 Most volunteers have a laptop and a subscription. Tasks state their needs, and
 the client only takes tasks the machine can do.
 
@@ -237,7 +239,7 @@ had work merged on at least 2 different days.
 
 ### 5. Sharing out the work so it's fair to volunteers
 
-**Replaced by [DESIGN.md](DESIGN.md) §4, §5 and §9.** In short: you join with
+**Replaced by [design-notes.md](design-notes.md) §4, §5 and §9.** In short: you join with
 one message and your agent's own scheduled task does the rest, in a few
 sittings a day (two at night by default). Donated work holds back whatever you
 could still use at your own fastest pace before each reset, never takes the
@@ -253,17 +255,17 @@ Two points from the first version still stand:
 - **Human attention is the scarce thing.** Left to Solve's lesson holds. The
   answer is no longer to hold tasks back; it is to spend donated allowance on
   checking and to let AI checking earn more say as it proves itself
-  (DESIGN.md §10).
+  (design-notes.md §10).
 
 ### 6. What runs on the volunteer's machine
 
-**Replaced by [DESIGN.md](DESIGN.md) §3 and §7.** Nothing is installed. Joining
+**Replaced by [design-notes.md](design-notes.md) §3 and §7.** Nothing is installed. Joining
 creates one scheduled task in the volunteer's own tool, holding fixed
 instructions. Each sitting touches one repository and nothing else.
 
 ### 7. Staying within the providers' terms
 
-**Replaced by [DESIGN.md](DESIGN.md) §11.** Unchanged: the official unmodified
+**Replaced by [design-notes.md](design-notes.md) §11.** Unchanged: the official unmodified
 tool, the volunteer's own account, never anyone's sign-in details, never one
 person's prompts through another's subscription, and letters to the providers
 before a public launch. Changed: scheduled runs are no longer held back for
@@ -327,7 +329,7 @@ config shape above is the whole generality cost until then.
 
 ### 11. Where things live
 
-**Replaced by [DESIGN.md](DESIGN.md) §9.** One public repository: cause packs,
+**Replaced by [design-notes.md](design-notes.md) §9.** One public repository: cause packs,
 plans as issues, the approved task list as a file that changes only through a
 merge two curators approve, results as pull requests, and automatic jobs that
 check membership, turn votes into weekly weights and run each check contract.
@@ -342,9 +344,9 @@ No server at first.
 | Reviewers drown and results pile up unchecked | **High**; it happened to Left to Solve | Release no faster than review capacity; favour machine-checkable contracts; give reviewers credit |
 | Confident but wrong results get cited | Medium–high | "How checked" labels; review by a different model family; human sign-off; never "solved" |
 | Providers object, or volunteers get flagged | Medium | Use only each tool's own supported features; the stop lines and optional weekly cap; ask the providers first; one switch that idles every client |
-| A volunteer is charged money | Low, and the worst outcome | A sitting will not run while pay-as-you-go extras are switched on, uses only models the plan includes, and never uses keys or paid services (DESIGN.md §4) |
-| Donated work makes a volunteer hit a limit, so they uninstall and tell others | Medium until measured on real accounts | The pacing rule (DESIGN.md §4), two night sittings as the default, a record of every sitting that the project recomputes |
-| A volunteer's private instructions or notes leak into a public result | Low–medium | Prefer the cloud route, where nothing personal is in reach; one repository and no connectors; instructions forbid it (weaker than a scanning program, see DESIGN.md §7) |
+| A volunteer is charged money | Low, and the worst outcome | A sitting will not run while pay-as-you-go extras are switched on, uses only models the plan includes, and never uses keys or paid services (design-notes.md §4) |
+| Donated work makes a volunteer hit a limit, so they uninstall and tell others | Medium until measured on real accounts | The pacing rule (design-notes.md §4), two night sittings as the default, a record of every sitting that the project recomputes |
+| A volunteer's private instructions or notes leak into a public result | Low–medium | Prefer the cloud route, where nothing personal is in reach; one repository and no connectors; instructions forbid it (weaker than a scanning program, see design-notes.md §7) |
 | Too few worthwhile tasks for an agent on a laptop | **Unknown: this is the first thing to test** | Phase 0 |
 | Fake accounts or a brigade capture the priorities | Low with cross-registration | §4 |
 | A task hijacks a volunteer's agent | Low–medium, and worse now that runs are unattended | Instructions fixed at install; tasks as data only; a sandbox that refuses to start if it cannot lock the folder; no sign-in details inside the run; two curators on all task text |
@@ -362,7 +364,7 @@ No server at first.
 
 **Phase 1: Pilot on your own tools (about 1 week)**
 - The join page, the sitting instructions and the repository, built in the
-  order in [DESIGN.md](DESIGN.md) §12 (the pacing rule is done), three contracts (rerun a number, quoted evidence table, tests
+  order in [design-notes.md](design-notes.md) §12 (the pacing rule is done), three contracts (rerun a number, quoted evidence table, tests
   pass), and a single repo.
 - Run 6 tasks on both Claude Code and Codex, with cross-family review (see the
   experiment note below).
@@ -415,7 +417,7 @@ No server at first.
    and 1 meanwhile, since they're useful either way.
 2. **Who are the first 3–5 curators?** They need real standing in AI safety.
 3. **Unattended mode:** decided, it is the default (DESIGN.md). The new
-   questions are in DESIGN.md §13.
+   questions are in design-notes.md §13.
 4. **Name and GitHub home:** your account, or a new organization? Public from
    day one?
 5. **Animal welfare:** design now and launch with a partner (my

@@ -1,7 +1,7 @@
 # The first sitting
 
 Run on 2026-12-07 at 21:47 UTC, on the project owner's own Claude account, in
-the Claude desktop app. Build step 4 in DESIGN.md §12.
+the Claude desktop app. Build step 4 in docs/history/design-notes.md §12.
 
 **What was done.** One sitting following `site/run.txt` as it stood that day,
 as a *watched* first sitting (the owner was awake, mid-window, and had asked

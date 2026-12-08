@@ -28,7 +28,7 @@ Still being tested.
 | `tools/` | The checks and the automatic jobs |
 | `client/pace.py` | The rule for when an agent may run |
 
-How it all works: [DESIGN.md](DESIGN.md). Why: [PLAN.md](PLAN.md).
+How it works: [DESIGN.md](DESIGN.md).
 
 ## Running the checks
 

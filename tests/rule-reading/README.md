@@ -1,6 +1,6 @@
 # Can an agent apply the pacing rule from written instructions?
 
-Run on 2026-12-07. Reported in DESIGN.md §4.
+Run on 2026-12-07. Reported in docs/history/design-notes.md §4.
 
 - `prompt.txt`: exactly what the model was given. The rule is copied from
   `site/run.txt` as it stood that day, followed by 12 made-up readings.

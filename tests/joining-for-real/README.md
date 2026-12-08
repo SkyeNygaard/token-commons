@@ -2,7 +2,7 @@
 
 7 December 2026. The project's owner went through `site/join.txt` as a
 volunteer would, in the Claude desktop app, to create the first real
-scheduled task. Build step 6 in DESIGN.md §12.
+scheduled task. Build step 6 in docs/history/design-notes.md §12.
 
 **Answers given:** asleep 11:30pm to 8am Eastern; the computer stays awake
 overnight with the app open; sometimes runs into the 5-hour limit; weekly use

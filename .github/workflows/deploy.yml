@@ -1,7 +1,7 @@
 name: Put the website live
 # Deploys site/ and the backend to the free Token Commons Cloudflare account
 # whenever they change on main, so new findings and results show up without
-# anyone running `npx wrangler deploy` by hand (DESIGN.md §17 part 3, §19).
+# anyone running `npx wrangler deploy` by hand (docs/history/design-notes.md §17 part 3, §19).
 #
 # Needs one repository secret, CLOUDFLARE_API_TOKEN: the account token "CI/CD
 # token for token-commons" on that account (Individual Workers Editor on the

@@ -1,6 +1,6 @@
 # Does a fresh agent follow the joining page safely?
 
-Run on 2026-12-07. Build step 5 in DESIGN.md §12.
+Run on 2026-12-07. Build step 5 in docs/history/design-notes.md §12.
 
 **What was done.** A fresh Codex agent (model gpt-5.6-terra, thinking set to
 low) was started in an empty folder holding only `join.txt` and `run.txt` as

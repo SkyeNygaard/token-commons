@@ -152,7 +152,7 @@ def parse_form(body):
             for m in re.finditer(r"^### (.+?)[ \t]*\n+(.*?)(?=^### |\Z)", body or "", re.S | re.M)}
 
 
-# Who counts is checked lightly (DESIGN.md §20): someone signed in with GitHub, or
+# Who counts is checked lightly (docs/history/design-notes.md §20): someone signed in with GitHub, or
 # reacting on GitHub, counts once their GitHub account is at least ACCOUNT_DAYS old, or
 # once a result of theirs has been taken in. Curators always count. Whoever passes is
 # added to members.json, with the reason, the first time they show up.

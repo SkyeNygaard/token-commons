@@ -1,9 +1,9 @@
-// Cloudflare: the website and the small tracking backend (DESIGN.md §16, §17).
+// Cloudflare: the website and the small tracking backend (docs/history/design-notes.md §16, §17).
 //
 // account_id pins every deploy to the separate "Token Commons" Cloudflare
 // account: a free-plan account under Skye's usual login, with no payment
 // method, so it cannot be billed. It keeps this project away from the other
-// account on the same login (DESIGN.md §17, part 4).
+// account on the same login (docs/history/design-notes.md §17, part 4).
 //
 // Only /api/* runs the program in backend/worker.js; every other request is a
 // plain file from site/, which is free and unlimited. On the free plan a

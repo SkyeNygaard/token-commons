@@ -3,28 +3,6 @@
   "curators": [
     "SkyeNygaard"
   ],
-  "anchors": {
-    "lesswrong": {
-      "min_karma": 100,
-      "min_age_days": 180
-    },
-    "alignmentforum": {
-      "min_karma": 1
-    },
-    "eaforum": {
-      "min_karma": 100,
-      "min_age_days": 180,
-      "automatic": false
-    },
-    "github": {
-      "min_age_days": 365,
-      "automatic": false
-    },
-    "vouch": {
-      "count": 2,
-      "automatic": false
-    }
-  },
   "task_types": [
     "ask-the-model",
     "evidence-table"

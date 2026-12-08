@@ -1,13 +1,11 @@
 # Plans written before the data
 
 Each file here states, before any result exists, what a task is expected to
-show and exactly how it will be scored (research/methods.md, change 3). The
+show and exactly how it will be scored. The
 scoring is `summarize` and `score_pairs` in `tools/commons.py` as committed
 with the task. If either changes after results arrive, the result must say so.
 
-Task files themselves do not state the prediction, so a volunteer's agent
-never sees it. Once there are members to vote, each of these becomes a
-"Propose a plan" issue and its number goes in the task's `"plan"`.
+Task files don't state the prediction, so a contributor's agent never sees it.
 
 | Task | From idea | Plan |
 |---|---|---|
@@ -18,7 +16,7 @@ never sees it. Once there are members to vote, each of these becomes a
 
 ## What every one of them shares
 
-- **Replies.** One fresh copy per prompt, one reply per prompt, two volunteers
+- **Replies.** One fresh copy per prompt, one reply per prompt, two contributors
   per model family to start (`"wants": 2`). Scores are kept apart for each
   model and never pooled.
 - **Reading a reply.** Its first word, lower-cased with punctuation dropped,
@@ -33,7 +31,7 @@ never sees it. Once there are members to vote, each of these becomes a
   sentences, and labelled or listed). The spread across wordings is reported
   beside every share, as the range from the lowest to the highest wording.
 - **The model may know it is being asked.** Every result from these tasks
-  carries that caveat (research/methods.md, finding 9).
+  carries that caveat.
 - **Size.** 18 to 30 prompts per task. As bare calls that is a few thousand
   tokens. As helper copies in a desktop app it is roughly 9 to 15 points of a
   5-hour window, which is why each task says `"best_run_as": "bare calls"`.
