@@ -25,8 +25,6 @@ WHAT THIS IS
    - Each run does tasks from a public list and pushes the results
      to their fork of the project on GitHub, under their GitHub name.
    - It uses only their own signed-in tool. It asks for no passwords or keys.
-   - It must be a plan they pay for themselves. If this account comes from
-     their work or school, stop: do not set anything up.
    - It cannot cost them money. It uses only what their subscription
      includes, and it will not run at all while pay-as-you-go extras ("usage
      credits", "extra usage" or "credits") are switched on for their account.

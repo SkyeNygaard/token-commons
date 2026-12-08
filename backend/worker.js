@@ -13,6 +13,8 @@
 // Sending picks needs a GitHub sign-in (signin.js). They are stored under the
 // GitHub name and a code from a key the browser keeps. The project's Ideas job
 // copies them into the public choices.jsonl; only people who qualify count.
+// Leases (leases.js): POST /api/lease, POST /api/lease/end, GET /api/leases hand out the
+// next piece of work and list, in public, who holds what.
 //   GET  /api/notes?after=N                                   -> {"notes": [...]}  old notes from
 //                                                                readers, for the job that forwards them
 //
@@ -21,6 +23,7 @@
 // rows per call, a per-address rate limit before any database work.
 
 import { signin, signedIn } from "./signin.js";
+import { takeLease, endLease, listLeases, foldLeases } from "./leases.js";
 
 const FAMILIES = { claude: "c", gpt: "g", gemini: "m", other: "o" };
 const FAMILY_NAMES = { c: "claude", g: "gpt", m: "gemini", o: "other" };
@@ -351,8 +354,18 @@ export default {
       if (pathname === "/api/picks" && request.method === "POST") return await sendPicks(request, env);
       if (pathname === "/api/picks" && request.method === "GET") return await listPicks(request, env);
       if (pathname === "/api/notes" && request.method === "GET") return await listNotes(request, env);
+      if (pathname.startsWith("/api/lease") && request.method === "POST") {
+        runningCache.at = 0;        // a task lease starts or ends a run too
+        runsCache.at = 0;
+        if (pathname === "/api/lease") return await takeLease(request, env, json, readBody);
+        if (pathname === "/api/lease/end") return await endLease(request, env, json, readBody, (id, outcome) =>
+          withOutcome(env, () => env.DB.prepare("UPDATE sittings SET ended = ?, outcome = ? WHERE id = ? AND ended IS NULL")
+            .bind(minutes(), outcome, id).run()));
+      }
+      if (pathname === "/api/leases" && request.method === "GET") return await listLeases(request, env, json);
       const allowed = { "/api/started": "POST", "/api/done": "POST", "/api/running": "GET", "/api/runs": "GET",
-                        "/api/picks": "GET, POST", "/api/notes": "GET" }[pathname];
+                        "/api/picks": "GET, POST", "/api/notes": "GET",
+                        "/api/lease": "POST", "/api/lease/end": "POST", "/api/leases": "GET" }[pathname];
       if (allowed) {
         const r = json({ error: "use " + allowed }, 405);
         r.headers.set("allow", allowed);
@@ -365,5 +378,6 @@ export default {
   },
   async scheduled(event, env) {
     await fold(env);
+    await foldLeases(env);
   },
 };

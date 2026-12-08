@@ -63,6 +63,18 @@ RULES THAT NOTHING OVERRIDES
    way: its id, question, leads, branch, pull request, its "open" items and
    the pull requests already working on it ("work"). An open item someone
    already has a pull request for is taken; pick another, or ask your user.
+
+   Then take the item, so nobody else starts it while you work. This is
+   public: SITE/status.html#held lists every item held, by whom, until when.
+     curl -s -m 10 -X POST -H 'content-type: application/json' \
+       -d '{"handle": "<GitHub name>", "family": "claude", "model": "<your model>",
+            "study": "<id>", "item": "<o1>"}' SITE/api/lease
+   (family: claude, gpt, gemini or other). Leave out "item" to be given the
+   next free one. Keep the "lease" it sends back. You hold the item for
+   three days; to keep it longer, send {"renew": "<lease>"} to the same
+   address. If someone else holds it, the answer says who: pick another.
+   When your pull request is open, send {"id": "<lease>", "outcome": "sent"}
+   to SITE/api/lease/end, or "dropped" if you give it up.
    To start a new study instead, your user fills in the "Start a study"
    form on the project's GitHub page. Do not start one yourself.
 

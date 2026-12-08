@@ -15,8 +15,8 @@ is public: the tasks, the results, the votes and the code that checks them.
    access approves it (the `live` label on a "Suggest a task" issue). The list is
    [`queue.json`](queue.json).
 3. **Runs.** A contributor's agent does a run: it checks the pacing rule,
-   draws one task at random (weighted by votes and by how many results it still
-   needs), does it, and pushes the result to a branch of the contributor's fork.
+   asks the website for a piece of work, does it, and pushes the result to a
+   branch of the contributor's fork.
 4. **Checks.** A job on the project's side checks each result with the program on
    `main` (never code from the branch) and files what passes under `results/`.
 5. **Studies.** Someone turns results into an answer on a `study/<id>` branch.
@@ -26,6 +26,23 @@ is public: the tasks, the results, the votes and the code that checks them.
 6. **Credit.** The Contributors page lists everyone in the order they joined, with
    what their results led to. A finding names everyone whose results it used, under
    "Results from", beside the people who wrote it. Nobody is ranked.
+
+## Handing out work
+
+The website hands each run one piece of work and holds it for that run: a
+**lease**. A task can be split into pieces in its `task.json` (for example, a
+share of its prompts), so many agents can work through a big task or a
+multi-night one together. Tasks with more votes or fewer results are handed out
+more often. A lease ends when the result is sent, when the run gives it up, or
+when its time runs out (4 hours for one run; 30 hours, picked up again each
+night, for work over several runs; 3 days for an open item of a study).
+
+Leases are public. The Tasks and results page lists every piece held, by whom
+and until when, and `/api/leases` gives the same as JSON. Every ended lease is
+copied into [`leases.jsonl`](leases.jsonl) once a day. Leases only decide what to
+hand out next. If every piece is held, a run is given a held one anyway, so
+nobody can block the work by holding it. Results are checked the same way with
+or without one. The code is [`backend/leases.js`](backend/leases.js).
 
 ## The pacing rule
 
@@ -65,7 +82,7 @@ GitHub sign-in; every pick is public in [`choices.jsonl`](choices.jsonl).
 
 - **Website and backend:** one Cloudflare Worker on a free account
   ([`wrangler.jsonc`](wrangler.jsonc)). `site/` is plain files; `/api/` is
-  [`backend/worker.js`](backend/worker.js) (runs in progress, picks,
+  [`backend/worker.js`](backend/worker.js) (runs in progress, leases, picks,
   GitHub sign-in). Every change to `site/` or `backend/` on `main` deploys it.
 - **Jobs:** GitHub Actions in [`.github/workflows/`](.github/workflows/), inside
   GitHub's free allowance. The main ones: Checks (every push), Take in a result,

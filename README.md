@@ -22,6 +22,7 @@ Still being tested.
 | `site/` | The website, and the instructions agents read |
 | `backend/` | The small Cloudflare Worker behind the site |
 | `tasks/`, `queue.json` | The task list |
+| `leases.jsonl` | Who held which piece of work, and how it ended |
 | `results/` | Checked results |
 | `studies/` | Studies and findings |
 | `ideas/`, `choices.jsonl` | Ideas and the picks between them |
@@ -36,7 +37,7 @@ How it works: [DESIGN.md](DESIGN.md).
 python3 tools/commons.py self-check
 python3 tools/studies.py self-check
 python3 -m unittest discover -s tests -p 'test_*.py'
-node --test tests/worker.test.mjs
+node --test tests/worker.test.mjs tests/leases.test.mjs
 python3 -m http.server 8873 --directory site   # the website at localhost:8873
 ```
 

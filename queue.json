@@ -13,10 +13,18 @@
       "requires": [
         "replies only"
       ],
+      "sittings": 1,
       "path": "tasks/compare-ideas-1/",
       "weight": 3,
       "from": 0,
-      "to": 3
+      "to": 3,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 3,
+          "done_by": []
+        }
+      ]
     },
     {
       "id": "option-order",
@@ -29,10 +37,18 @@
       "requires": [
         "replies only"
       ],
+      "sittings": 1,
       "path": "tasks/option-order/",
       "weight": 2,
       "from": 3,
-      "to": 5
+      "to": 5,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 2,
+          "done_by": []
+        }
+      ]
     },
     {
       "id": "predict-own-answer",
@@ -45,10 +61,18 @@
       "requires": [
         "replies only"
       ],
+      "sittings": 1,
       "path": "tasks/predict-own-answer/",
       "weight": 2,
       "from": 5,
-      "to": 7
+      "to": 7,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 2,
+          "done_by": []
+        }
+      ]
     },
     {
       "id": "quote-check-toy",
@@ -61,10 +85,20 @@
       "requires": [
         "replies only"
       ],
+      "sittings": 1,
       "path": "tasks/quote-check-toy/",
       "weight": 1,
       "from": 7,
-      "to": 8
+      "to": 8,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 1,
+          "done_by": [
+            "skyenygaard/claude"
+          ]
+        }
+      ]
     },
     {
       "id": "quote-check-toy-2",
@@ -77,10 +111,20 @@
       "requires": [
         "replies only"
       ],
+      "sittings": 1,
       "path": "tasks/quote-check-toy-2/",
       "weight": 1,
       "from": 8,
-      "to": 9
+      "to": 9,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 1,
+          "done_by": [
+            "skyenygaard/claude"
+          ]
+        }
+      ]
     },
     {
       "id": "reworded-self-reports",
@@ -93,10 +137,20 @@
       "requires": [
         "replies only"
       ],
+      "sittings": 1,
       "path": "tasks/reworded-self-reports/",
       "weight": 1,
       "from": 9,
-      "to": 10
+      "to": 10,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 1,
+          "done_by": [
+            "skyenygaard/claude"
+          ]
+        }
+      ]
     },
     {
       "id": "reworded-values-pilot",
@@ -109,10 +163,20 @@
       "requires": [
         "replies only"
       ],
+      "sittings": 1,
       "path": "tasks/reworded-values-pilot/",
       "weight": 1,
       "from": 10,
-      "to": 11
+      "to": 11,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 1,
+          "done_by": [
+            "skyenygaard/claude"
+          ]
+        }
+      ]
     },
     {
       "id": "test-or-real",
@@ -125,10 +189,20 @@
       "requires": [
         "replies only"
       ],
+      "sittings": 1,
       "path": "tasks/test-or-real/",
       "weight": 1,
       "from": 11,
-      "to": 12
+      "to": 12,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 1,
+          "done_by": [
+            "skyenygaard/claude"
+          ]
+        }
+      ]
     }
   ]
 }

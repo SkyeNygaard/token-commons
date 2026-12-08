@@ -18,7 +18,7 @@ jobs:
         run: python3 tools/commons.py tally
       - name: Save if anything changed
         run: |
-          git add votes.json queue.json members.json
+          git add votes.json queue.json site/data/queue.json members.json
           if ! git diff --cached --quiet; then
             git config user.name "token-commons-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
