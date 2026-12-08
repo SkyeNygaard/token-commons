@@ -58,6 +58,6 @@ body:
     id: owner
     attributes:
       label: Owner
-      description: An owner sees it through, reads the results and says what they show. Owned tasks move up sooner. Anyone can also own it later by commenting /own, and let go with /drop.
+      description: An owner gives the task direction and says what the results show. They don't need to plan every detail. Owned tasks move up sooner. Anyone can also own it later by commenting /own, and let go with /drop.
       options:
         - label: I'll own this task

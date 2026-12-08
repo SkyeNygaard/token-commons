@@ -266,6 +266,23 @@ def family_of(led):
     return next((f for f, words in FAMILIES.items() if any(w in text for w in words)), "other")
 
 
+def model_name(raw):
+    """A short name for a model, for the website: agents record it in their own words
+    ("sonnet, named to the app's helper-agent tool; ..."), and the record keeps those words."""
+    text = str(raw or "").strip()
+    low = text.lower()
+    m = re.search(r"\b(opus|sonnet|haiku|fable)(?:[- ]?(\d+(?:[.-]\d+)?))?", low)
+    if m:
+        return "Claude " + m.group(1).capitalize() + (" " + m.group(2).replace("-", ".") if m.group(2) else "")
+    m = re.search(r"\bgpt-?(\d[\w.-]*)", low)
+    if m:
+        return "GPT-" + m.group(1)
+    m = re.search(r"\bgemini[- ]?(\d[\w.-]*)?", low)
+    if m:
+        return "Gemini" + (" " + m.group(1) if m.group(1) else "")
+    return short(re.split(r"[;,(]", text)[0].strip(), 40) or "not recorded"
+
+
 def reading_problems(r):
     """A usage reading that cannot be real: a share outside 0 to 100, a time with no time zone,
     or a reset that is already past or further off than the window is long."""
@@ -1235,11 +1252,11 @@ def build_state(root=ROOT):
                       **checking.review_status(task, reviews)})
         summary = root / "results" / task["id"] / "summary.json"
         if summary.exists():
-            scores[task["id"]] = {model: [[q["question"], q["answer_counted"], q["share"], *q["likely_between"],
+            scores[task["id"]] = {model_name(model): [[q["question"], q["answer_counted"], q["share"], *q["likely_between"],
                                            q["replies"], q["wordings_asked"], q["verdict"]] for q in entry["questions"]]
                                   for model, entry in load(summary)["by_model"].items()}
     results = [[r["result"].split("/")[0], re.sub(r"-\d{4}-\d{2}-\d{2}.*$", "", r["result"].split("/")[1]),
-                r.get("family") or "other", short(str(r.get("model") or ""), 60), r["accepted"][:10],
+                r.get("family") or "other", model_name(r.get("model")), r["accepted"][:10],
                 checked(r, stage2["results"].get(r["result"], {}))]
                for r in index][-50:]
     dump(root / "site" / "data" / "state.json", {
@@ -1468,6 +1485,9 @@ def self_check():
         assert intake(theirs, "ada", tmp)[0] == ["quote-check-toy/ada-2026-12-10"]     # a second maker's model is welcome
         assert load(tmp / "results" / "quote-check-toy" / "ada-2026-12-10" / "ledger.json")["model"] == "gpt-5.6-terra"
         assert family_of({"model": "sonnet"}) == "claude" and family_of({"tool": "Antigravity"}) == "gemini"
+        assert model_name("sonnet, named to the app's helper-agent tool; one fresh helper per prompt") == "Claude Sonnet"
+        assert model_name("claude-opus-5-5") == "Claude Opus 5.5" and model_name("gpt-5.6-terra") == "GPT-5.6-terra"
+        assert model_name("Gemini 3 Pro") == "Gemini 3" and model_name("") == "not recorded"
         assert family_of({"model": "mystery"}) == "other" and family_of({"family": "gpt", "model": "sonnet"}) == "gpt"
         assert inspect_ledger({"extras_on": False, "watched": True, "usage_unreadable": True, "model": "gemini-3"}) == []
         assert inspect_ledger({"extras_on": False, "watched": True, "model": "gemini-3"})          # no readings, no excuse
