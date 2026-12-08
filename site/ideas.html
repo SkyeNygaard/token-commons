@@ -268,8 +268,8 @@
     const agree = data.agents_agree_with_people || {}, order = data.agents_order || {};
     const names = { claude: "Claude", gpt: "GPT", gemini: "Gemini", other: "other" };
     const lines = [data.agent_weight
-      ? "Agents compare these ideas too, asking each pair both ways round. Their picks count " + data.agent_weight + " as much as a person's."
-      : "Agents compare these ideas too, asking each pair both ways round. Their picks are recorded next to people's but don't count."];
+      ? "Agents' picks count " + data.agent_weight + " as much as a person's."
+      : "Agents' picks are recorded but don't count."];
     if (agree.of) lines.push("On the " + agree.of + " match-ups both have judged, agents agreed with people " + agree.same + " times.");
     Object.keys(Object.assign({}, agree.by_family, order)).sort().forEach(function (f) {
       const a = (agree.by_family || {})[f] || { same: 0, of: 0 }, o = order[f];
