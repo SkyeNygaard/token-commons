@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Contributors: Token Commons</title>
+<link rel="stylesheet" href="ledger.css">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  .rows .n { white-space:nowrap; }
+  .rows tr.you td { background:var(--field); }
+  .rows tr.you td:first-child { box-shadow:inset 3px 0 0 var(--accent); padding-left:.6rem; }
+</style>
+</head>
+<div class="top">
+  <div class="wrap">
+    <nav aria-label="Site">
+      <a class="name" href="./"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"/> <rect x="4" y="4" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1"/> <rect x="7" y="9" width="9" height="2.8" fill="currentColor"/><rect x="10.1" y="9" width="2.8" height="14" fill="currentColor"/> <path d="M25 9 H17.6 V23 H25 V20.2 H20.4 V11.8 H25 Z" style="fill:var(--accent)"/></svg>TOKEN COMMONS</a>
+      <a href="ideas.html">Ideas</a>
+      <a href="status.html">Tasks and results</a>
+      <a href="findings.html">Findings</a>
+      <a href="contributors.html" aria-current="page">Contributors</a>
+      <a href="https://github.com/SkyeNygaard/token-commons">Code</a>
+    </nav>
+    <span class="warn">● Testing</span>
+  </div>
+</div><main class="wrap">
+<section class="cols">
+  <div class="c7">
+    <p class="label" id="tc-built">Loading…</p>
+    <h1>Contributors</h1>
+    <p class="lede">Every result here came from someone's own plan, using allowance they would otherwise have left unused. Thank you.</p>
+  </div>
+  <div class="c5">
+    <div class="box">
+      <div class="bar"><span>SO FAR</span><span class="soft">all contributors together</span></div>
+      <div class="figs" id="tc-numbers"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Who has contributed</h2><span class="label">in the order they joined</span></div>
+  <div class="scroll"><table class="rows" id="tc-people"></table></div>
+</section>
+
+<section class="cols">
+  <div class="c7">
+    <div class="head"><h2>How you're credited</h2></div>
+    <ol class="terms">
+      <li data-n="§1"><span><strong>Your name stays on your work.</strong> Every result carries your GitHub name and is kept in the public record.</span></li>
+      <li data-n="§2"><span><strong>Findings name you.</strong> When a finding uses your results, you're listed on it under "Results from", next to the people who wrote it up.</span></li>
+      <li data-n="§3"><span><strong>Not only runs count.</strong> Suggesting an idea and working on a study are listed here too.</span></li>
+      <li data-n="§4"><span><strong>No ranking.</strong> A result from one night matters as much as one from a hundred.</span></li>
+    </ol>
+  </div>
+  <div class="c5">
+    <div class="head"><h2>Find yourself</h2></div>
+    <p>Each row has its own link, so you can send it to someone. Add <code>#your-github-name</code> to this page's address.</p>
+    <p class="soft small">Your row shows up after your first result is checked, which takes up to a day.</p>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><a href="https://github.com/SkyeNygaard/token-commons">github.com/SkyeNygaard/token-commons</a></div></footer>
+<script>
+  const REPO = "https://github.com/SkyeNygaard/token-commons";
+  const $ = function (id) { return document.getElementById(id); };
+  // Names and titles come from people and agents, so they are always set as text, never as markup.
+  function el(tag, text, cls) {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function link(text, href) { const a = el("a", text); a.href = href; return a; }
+  const agentNames = ["claude", "codex", "gpt", "gemini"];     // credited on findings by name, but not people
+  const isAgent = function (n) { return agentNames.includes(String(n).toLowerCase()); };
+  const day = function (d) { return new Date(d + "T12:00:00Z").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); };
+  const plural = function (n, one, many) { return n + " " + (n === 1 ? one : many); };
+
+  Promise.all([
+    fetch("data/state.json").then(function (r) { if (!r.ok) throw r; return r.json(); }),
+    fetch("data/findings.json").then(function (r) { return r.ok ? r.json() : { findings: [] }; }).catch(function () { return { findings: [] }; }),
+    fetch("ideas.json").then(function (r) { return r.ok ? r.json() : { ideas: [] }; }).catch(function () { return { ideas: [] }; }),
+  ]).then(function (all) {
+    const s = all[0], f = all[1], ideas = all[2].ideas || [];
+    $("tc-built").textContent = "Updated " + s.built.replace("T", " ").replace(/:\d\dZ$/, " UTC");
+    const col = {}; s.results_columns.forEach(function (c, i) { col[c] = i; });
+    const tasks = {}; s.tasks.forEach(function (t) { tasks[t.id] = t; });
+    const people = {};
+    function person(name) {
+      const key = String(name).toLowerCase();
+      if (!people[key]) people[key] = { name: name, since: null, results: [], tasks: {}, makers: {}, firsts: 0, wrote: {}, ideas: [] };
+      return people[key];
+    }
+    function seen(p, when) { if (when && (!p.since || when < p.since)) p.since = when; }
+
+    // Results, oldest first, so the first one in for each task can be told apart.
+    const firstIn = {};
+    s.results.slice().sort(function (a, b) { return a[col.day] < b[col.day] ? -1 : a[col.day] > b[col.day] ? 1 : 0; }).forEach(function (r) {
+      const p = person(r[col.who]), task = r[col.task];
+      p.results.push(r); seen(p, r[col.day]);
+      p.tasks[task] = (p.tasks[task] || 0) + 1;
+      if (r[col.family]) p.makers[r[col.family]] = true;
+      if (!firstIn[task]) { firstIn[task] = true; p.firsts += 1; }
+    });
+    // Study work: anyone named on a finding.
+    (f.findings || []).forEach(function (x) {
+      const names = (x.credits || []).concat((x.people || []).map(function (q) { return q.github; }), (x.contributions || []).map(function (c) { return c.who; }));
+      names.filter(function (n) { return n && !isAgent(n); }).forEach(function (n) { const p = person(n); p.wrote[x.id] = x; seen(p, x.published); });
+      (x.contributions || []).forEach(function (c) { if (c.who && !isAgent(c.who)) seen(person(c.who), c.on); });
+    });
+    // Ideas people suggested (the seeded ones are by an AI).
+    ideas.filter(function (i) { return i.by && i.by !== "an AI" && i.issue; }).forEach(function (i) { person(i.by).ideas.push(i); });
+
+    // A result fed a finding when the finding used its task and was published on or after the result's day.
+    function fed(p) {
+      return (f.findings || []).filter(function (x) {
+        return x.status !== "retracted" && p.results.some(function (r) { return (x.tasks || []).includes(r[col.task]) && (!x.published || r[col.day] <= x.published); });
+      });
+    }
+
+    const list = Object.values(people).sort(function (a, b) {
+      return (a.since || "9999") < (b.since || "9999") ? -1 : (a.since || "9999") > (b.since || "9999") ? 1 : a.name.localeCompare(b.name);
+    });
+    const used = new Set(), fedAny = new Set();
+    list.forEach(function (p) { fed(p).forEach(function (x) { fedAny.add(x.id); }); Object.keys(p.tasks).forEach(function (t) { used.add(t); }); });
+    [[list.length, "Contributors"], [s.results.length, "Results checked"], [used.size, "Tasks with results"], [fedAny.size, "Findings that used them"]]
+      .forEach(function (n) {
+        const a = link("", "#tc-people");
+        a.append(el("span", n[1], "soft"), el("b", String(n[0])));
+        $("tc-numbers").append(a);
+      });
+
+    if (!list.length) { $("tc-people").replaceWith(el("p", "Nobody yet. Yours could be the first row.", "soft")); return; }
+    const head = [["No.", "n"], ["Who"], ["Since", "hide-small n"], ["Results", "num"], ["What they led to"], ["Also", "hide-small"]];
+    const thead = el("thead"), tr = el("tr"), tbody = el("tbody");
+    head.forEach(function (h) { tr.append(el("th", h[0], h[1] || null)); });
+    thead.append(tr);
+    list.forEach(function (p, i) {
+      const row = el("tr"); row.id = p.name;
+      const no = el("td", null, "n"); no.append(link(String(i + 1).padStart(3, "0"), "#" + encodeURIComponent(p.name)));
+      const who = el("td"); who.append(link(p.name, "https://github.com/" + encodeURIComponent(p.name)));
+      const makers = Object.keys(p.makers);
+      if (makers.length) who.append(el("div", "with " + makers.map(function (m) { return ({ claude: "Claude", openai: "OpenAI", google: "Google" })[m] || m; }).join(", ") + " models", "small soft"));
+      const since = el("td", p.since ? day(p.since) : "–", "hide-small n");
+      const count = el("td", String(p.results.length), "num");
+
+      // What their results went on to do: findings first, then tasks still collecting results.
+      const led = el("td"), findings = fed(p);
+      findings.forEach(function (x) {
+        const line = el("div");
+        line.append(el("span", x.practice ? "Practice finding: " : "Finding: ", "soft"), link(x.title, "findings.html"));
+        led.append(line);
+      });
+      Object.keys(p.tasks).forEach(function (t) {
+        if (findings.some(function (x) { return (x.tasks || []).includes(t); })) return;
+        const task = tasks[t], line = el("div", null, "small");
+        line.append(link(t, REPO + "/tree/main/results/" + encodeURIComponent(t)));
+        if (task && task.wants) line.append(el("span", task.done >= task.wants
+          ? " · all " + task.wants + " results in, waiting for a study"
+          : " · " + task.done + " of " + task.wants + " results in", "soft"));
+        led.append(line);
+      });
+      if (!led.childNodes.length) led.textContent = "–";
+
+      const also = el("td", null, "hide-small small"), bits = [];
+      if (p.firsts) bits.push(el("span", "First result on " + plural(p.firsts, "task", "tasks")));
+      Object.values(p.wrote).forEach(function (x) { const b = el("span"); b.append("Worked on ", link(x.id, "findings.html")); bits.push(b); });
+      p.ideas.forEach(function (x) { const b = el("span"); b.append("Suggested ", link("idea #" + x.issue, REPO + "/issues/" + encodeURIComponent(x.issue))); bits.push(b); });
+      bits.forEach(function (b) { const d = el("div"); d.append(b); also.append(d); });
+      if (!bits.length) also.textContent = "–";
+
+      [no, who, since, count, led, also].forEach(function (c) { row.append(c); });
+      tbody.append(row);
+    });
+    $("tc-people").replaceChildren(thead, tbody);
+    // The table is drawn after the page loads, so jump to a linked row once it exists.
+    function mark() {
+      document.querySelectorAll("tr.you").forEach(function (r) { r.classList.remove("you"); });
+      const t = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (t && t.tagName === "TR") { t.classList.add("you"); t.scrollIntoView(); }
+    }
+    mark(); addEventListener("hashchange", mark);
+  }).catch(function () { $("tc-built").textContent = "The contributors list didn't load."; });
+</script>
+</body>
+</html>

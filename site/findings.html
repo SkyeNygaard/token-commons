@@ -33,6 +33,7 @@
       <a href="status.html">Tasks and results</a>
       <a href="runs.html">Runs</a>
       <a href="findings.html" aria-current="page">Findings</a>
+      <a href="contributors.html">Contributors</a>
       <a href="https://github.com/SkyeNygaard/token-commons">Code</a>
     </nav>
     <span class="warn">● Testing</span>
@@ -101,7 +102,19 @@
   const agentNames = ["claude", "codex", "gpt", "gemini"];     // credited by name, but not people
   const isAgent = function (n) { return agentNames.includes(String(n).toLowerCase()); };
 
+  // state.json says whose results each task has, so a finding can name everyone whose runs it used.
+  const state = fetch("data/state.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   fetch("data/findings.json").then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (d) {
+    return state.then(function (s) { return [d, s]; });
+  }).then(function (both) {
+    const d = both[0], s = both[1];
+    function resultsFrom(f) {
+      if (!s || !f.tasks) return [];
+      const c = {}; s.results_columns.forEach(function (n, i) { c[n] = i; });
+      return [...new Set(s.results.filter(function (r) {
+        return f.tasks.includes(r[c.task]) && (!f.published || r[c.day] <= f.published);
+      }).map(function (r) { return r[c.who]; }))];
+    }
     const REPO = "https://github.com/" + d.repository;
     $("studies-link").href = REPO + "/tree/main/studies";
     $("built").textContent = "Updated " + d.built.replace("T", " ").replace(/:\d\dZ$/, " UTC");
@@ -133,6 +146,8 @@
       function row(term, value) { dl.append(el("dt", term)); const dd = el("dd"); dd.append(value); dl.append(dd); }
       row("Question", f.question);
       row("By", list((f.credits || []).map(function (n) { return isAgent(n) ? n : link(n, "https://github.com/" + encodeURIComponent(n)); })));
+      const from = resultsFrom(f);
+      if (from.length) row("Results from", list(from.map(function (n) { return link(n, "contributors.html#" + encodeURIComponent(n)); })));
       const agents = [...new Set((f.people || []).filter(function (p) { return p.agent; }).map(function (p) { return p.agent; }))];
       if (agents.length) row("With agents", agents.join(", "));
       if (f.tasks && f.tasks.length) row("Tasks", list(f.tasks.map(function (t) { return link(t, REPO + "/tree/main/tasks/" + encodeURIComponent(t)); })));
