@@ -1,5 +1,5 @@
 name: Take in a result
-# A sitting pushes its result on a branch named commons/<date>. This job checks
+# A run pushes its result on a branch named commons/<date>. This job checks
 # it with the program on main, never with anything from the branch, and files
 # what passes. Choices between ideas can come the same way, in choices/.
 on:

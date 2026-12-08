@@ -13,7 +13,8 @@
   .finding .answer p:last-child { margin-bottom:0; }
   .finding dl { display:grid; grid-template-columns:max-content 1fr; gap:.3rem 1rem; margin:1rem 0 0; font-size:.9rem; }
   .finding dt { color:var(--soft); font-family:var(--mono); font-size:.8rem; text-transform:uppercase; padding-top:.1rem; }
-  .finding dd { margin:0; }
+  .finding dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+  @media (max-width: 640px) { .finding dl { grid-template-columns:1fr; } .finding dd { margin-bottom:.5rem; } }
   .finding details { margin-top:1rem; border-top:1px solid var(--rule); padding-top:.8rem; }
   .finding summary { cursor:pointer; font-weight:600; }
   .finding .full h3 { font-size:1.05rem; margin:1.2rem 0 .4rem; }
@@ -21,12 +22,6 @@
   .retracted h3 { text-decoration:line-through; }
   .steps { padding-left:1.2rem; }
   .steps li { margin:.35rem 0; }
-  .add { margin-top:1rem; border-top:1px solid var(--rule); padding-top:.8rem; }
-  .add summary { cursor:pointer; font-weight:600; }
-  .add select, .add input { font:inherit; color:inherit; background:var(--field); border:1px solid var(--soft); padding:.45rem .6rem; }
-  .add select, .add input { display:block; margin-top:.3rem; }
-  .add input { width:100%; max-width:20rem; }
-  .add .sent { margin:.6rem 0 0; }
 </style>
 </head>
 <body>
@@ -96,12 +91,14 @@
   }
 
   // Discussion happens on GitHub, where people have accounts.
-  function addForm(study, home) {
+  function addForm(home) {
     const p = el("p", null, "small");
     p.append(link("Comment on GitHub", home || "https://github.com/SkyeNygaard/token-commons/issues"));
     return p;
   }
 
+  const agentNames = ["claude", "codex", "gpt", "gemini"];     // credited by name, but not people
+  const isAgent = function (n) { return agentNames.includes(String(n).toLowerCase()); };
 
   fetch("data/findings.json").then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (d) {
     const REPO = "https://github.com/" + d.repository;
@@ -110,7 +107,7 @@
     const real = d.findings.filter(function (f) { return !f.practice && f.status === "finding"; });
     [[real.length, "Findings"], [d.findings.length - real.length, "Practice or retracted"],
      [d.in_progress.length, "Studies under way"],
-     [new Set([].concat.apply([], d.findings.map(function (f) { return f.credits || []; }))).size, "People credited"]]
+     [new Set([].concat.apply([], d.findings.map(function (f) { return (f.credits || []).filter(function (n) { return !isAgent(n); }); }))).size, "People credited"]]
       .forEach(function (f) {
         const a = link("", "data/findings.json");
         a.append(el("span", f[1], "soft"), el("b", String(f[0])));
@@ -134,7 +131,7 @@
       const dl = el("dl");
       function row(term, value) { dl.append(el("dt", term)); const dd = el("dd"); dd.append(value); dl.append(dd); }
       row("Question", f.question);
-      row("By", list((f.credits || []).map(function (n) { return link(n, "https://github.com/" + encodeURIComponent(n)); })));
+      row("By", list((f.credits || []).map(function (n) { return isAgent(n) ? n : link(n, "https://github.com/" + encodeURIComponent(n)); })));
       const agents = [...new Set((f.people || []).filter(function (p) { return p.agent; }).map(function (p) { return p.agent; }))];
       if (agents.length) row("With agents", agents.join(", "));
       if (f.tasks && f.tasks.length) row("Tasks", list(f.tasks.map(function (t) { return link(t, REPO + "/tree/main/tasks/" + encodeURIComponent(t)); })));
@@ -161,8 +158,8 @@
       if (f.cite) row("Cite as", el("span", f.cite, "small"));
       if (f.trail) {
         const trail = el("span");
-        trail.append(link(f.trail.ledger + " ledger entries", REPO + "/tree/main/studies/" + encodeURIComponent(f.id) + "/ledger"),
-          ", " + f.trail.inputs + " input files copied in, " + f.trail.data + " data files"
+        trail.append(link(f.trail.ledger + (f.trail.ledger === 1 ? " ledger entry" : " ledger entries"), REPO + "/tree/main/studies/" + encodeURIComponent(f.id) + "/ledger"),
+          ", " + f.trail.inputs + " input files copied in, " + f.trail.data + (f.trail.data === 1 ? " data file" : " data files")
           );
         row("Trail", trail);
       }
@@ -171,7 +168,7 @@
       const more = el("details"), sum = el("summary", "The whole write-up"), full = el("div", null, "full");
       full.innerHTML = f.html;
       more.append(sum, full);
-      body.append(more, addForm(f.id, f.pr ? REPO + "/pull/" + f.pr : null));
+      body.append(more, addForm(f.pr ? REPO + "/pull/" + f.pr : null));
       box.append(bar, body);
       $("findings").append(box);
     });
@@ -185,7 +182,7 @@
       const r = el("tr"), name = el("td");
       name.append(link(s.title, s.pr ? REPO + "/pull/" + s.pr : REPO + "/tree/" + s.branch));
       name.append(el("div", s.branch + (s.practice ? " · practice" : "") + (s.notes ? " · " + s.notes + " notes" : ""), "small soft n"));
-      name.append(addForm(s.id, s.pr ? REPO + "/pull/" + s.pr : null));
+      name.append(addForm(s.pr ? REPO + "/pull/" + s.pr : null));
       const open = el("td");
       if (!s.open.length) open.textContent = "–";
       s.open.forEach(function (o) {

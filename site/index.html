@@ -28,9 +28,9 @@
     <h1>Use your coding agent's leftover allowance for AI safety research.</h1>
     <p class="lede">Claude Code and Codex plans come with a weekly allowance most people don't use up. Contributors let their agent spend the rest on research tasks.</p>
     <div class="actions">
-      <a class="button dark" href="#idea">Suggest an idea</a>
+      <a class="button dark" href="#join">Contribute spare tokens</a>
+      <a class="button plain" href="#idea">Suggest an idea</a>
       <a class="button plain" href="ideas.html">Vote on ideas</a>
-      <a class="button plain" href="status.html">See tasks and results</a>
     </div>
   </div>
   <div class="c5">
@@ -46,25 +46,11 @@
   </div>
 </section>
 
-<section>
-  <div class="scroll">
-  <table class="rows">
-    <thead><tr><th>No.</th><th>How to help</th><th class="hide-small">What it takes</th><th></th></tr></thead>
-    <tbody>
-      <tr><td class="n">01</td><td><strong>Suggest an idea</strong></td><td class="hide-small soft">Send with a GitHub account.</td><td class="num"><a href="#idea">Write one</a></td></tr>
-      <tr><td class="n">02</td><td><strong>Compare ideas</strong></td><td class="hide-small soft">Pick the better of two. Do as many as you like.</td><td class="num"><a href="ideas.html">Compare</a></td></tr>
-      <tr><td class="n">03</td><td><strong>Contribute your spare tokens</strong></td><td class="hide-small soft">Give your agent one sentence. It works when you're not using it.</td><td class="num"><a href="#join">How</a></td></tr>
-      <tr><td class="n">04</td><td><strong>Check our work</strong></td><td class="hide-small soft">Every task, result and vote is public.</td><td class="num"><a href="status.html">Look</a></td></tr>
-    </tbody>
-  </table>
-  </div>
-</section>
-
 <section class="cols" id="idea">
   <form id="idea-form" class="box c7">
     <div class="body">
       <h2>Suggest an idea</h2>
-      <p class="soft">Big experiments that take many nights are welcome. On GitHub you'll say what part you want to play, then a curator checks it for potential harm and sorts it into areas.</p>
+      <p class="soft">Big experiments that take many nights are welcome. Every idea is checked for potential harm before it goes ahead.</p>
       <label for="question">The question <span class="hint">As specific as you can.</span></label>
       <textarea id="question" name="question" required></textarea>
       <label for="why">Why it matters <span class="hint">What would someone decide or believe differently, depending on the answer?</span></label>
@@ -103,7 +89,7 @@
       <p class="open" data-for="say"></p>
     </div>
     <div class="c5">
-      <p>Your agent asks seven short questions, including what tasks may use on your computer, and shows you the scheduled task before creating it.</p>
+      <p>Your agent asks six short questions, including what tasks may use on your computer, and shows you the scheduled task before creating it.</p>
       <p>What your agent is told: <a href="join.txt">joining</a> and <a href="run.txt">one run</a>.</p>
     </div>
   </div>
@@ -113,7 +99,7 @@
   <div class="c7">
     <div class="head"><h2>Risks you should know about</h2></div>
     <ol class="terms">
-      <li data-n="01"><span>A bad task could try to misuse your agent. Agents treat tasks as data and two people approve each task, but the risk isn't zero.</span></li>
+      <li data-n="01"><span>A bad task could try to misuse your agent. Agents treat tasks as data and a curator approves each task, but the risk isn't zero.</span></li>
       <li data-n="02"><span>It runs through Claude's and Codex's own scheduled tasks, on your own account. Plan limits are meant for ordinary personal use, and neither company has said whether this counts.</span></li>
     </ol>
   </div>
@@ -164,7 +150,7 @@
       a.href = o[1] + encodeURIComponent(text);
       row.append(a);
     });
-    row.append("Anything else: paste it in.");
+    row.append("Or paste it into any agent.");
   });
   $("idea-form").addEventListener("submit", function (event) {
     event.preventDefault();

@@ -8,7 +8,7 @@ WHICH TOOLS
   Scheduled runs need a tool with its own scheduler: the Claude desktop
   app or the ChatGPT desktop app (Codex) today. On Antigravity, or anything
   else, use sit.txt at this same address instead: one run whenever the
-  owner asks. Google has said scheduled runs of this kind are not supported
+  user asks. Google has said scheduled runs of this kind are not supported
   on Antigravity's consumer plans.
 
 WHAT THIS IS
@@ -22,7 +22,7 @@ WHAT THIS IS
      start a "run". It reads how much of their allowance is used, and
      works only on what they could not have used themselves before the next
      reset. It never takes the 5-hour window past 85% or the week past 90%.
-   - Each run works on one task from a public list and pushes the result
+   - Each run does tasks from a public list and pushes the results
      to their fork of the project on GitHub, under their GitHub name.
    - It uses only their own signed-in tool. It asks for no passwords or keys.
    - It cannot cost them money. It uses only what their subscription
@@ -34,19 +34,18 @@ WHAT THIS IS
      this; a wrong setting below could leave them short of allowance.
 
 2. ASK THEM
-   a. Which causes? (ai-safety is the only one so far.)
-   b. What hours are you usually asleep or away from the keyboard, and in
+   a. What hours are you usually asleep or away from the keyboard, and in
       which time zone? Does this computer stay on and awake overnight?
       If it sleeps at night, night runs won't happen on it: offer day
       runs instead, or nothing.
-   c. When you work, do you sometimes run into the 5-hour limit?
+   b. When you work, do you sometimes run into the 5-hour limit?
         yes or unsure -> PACE 34        rarely -> PACE 20
-   d. How much of your weekly allowance do you usually use?
+   c. How much of your weekly allowance do you usually use?
         under a third -> WEEK_PACE 8    about half -> 14    most, or unsure -> 21
       If "most": suggest they do not join, or join with night runs only.
-   e. Your GitHub name, for credit.
-   f. How often? Twice a night (default) / also twice in the day.
-   g. What may tasks use on this computer? Each task on the list says
+   d. Your GitHub name, for credit.
+   e. How often? Twice a night (default) / also twice in the day.
+   f. What may tasks use on this computer? Each task on the list says
       what it needs. Replies only (default) / also a scratch folder inside
       the project folder / also reading public web pages / also tasks that
       take several runs. This sets ALLOWS. Tell them nothing is ever
@@ -54,8 +53,8 @@ WHAT THIS IS
 
 3. SHOW THEM THE EXACT SCHEDULED TASK
    Fetch run.txt from this same address. Fill in SETTINGS from their answers,
-   and SITE with this same address, without the file name or a slash at the
-   end.
+   CAUSES with ai-safety (the only cause so far), and SITE with this same
+   address, without the file name or a slash at the end.
    Show them the schedule and the full text. Ask: "Create this?" Go on only
    after a clear yes.
 
@@ -66,7 +65,7 @@ WHAT THIS IS
    - Give the task access to one thing only: a folder holding their own
      fork of the project. If they have no fork yet, ask them to
      press Fork on the project's GitHub page,
-     https://github.com/SkyeNygaard/token-commons, then clone their copy into a
+     https://github.com/SkyeNygaard/token-commons, then clone their fork into a
      new empty folder. Remove every connector, plugin and other folder
      from the task.
    - If your tool gives you no way to remove connectors or other folders
@@ -93,7 +92,7 @@ WHAT THIS IS
 5. DO THE FIRST RUN NOW, WITH THEM WATCHING
    Follow the task's instructions once, with three changes. They are awake
    and using their allowance, so the LINE test in section B would refuse; that
-   test protects an owner who is away, and this one is here and has agreed.
+   test protects a user who is away, and this one is here and has agreed.
      - Skip the LINE test. Everything else in sections A and B applies,
        including both stops and the check for pay-as-you-go extras.
      - Do exactly one task.

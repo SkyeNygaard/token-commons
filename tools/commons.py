@@ -11,7 +11,6 @@
     python3 tools/commons.py build-ideas              seeds + idea issues + choices -> site/ideas.json
     python3 tools/commons.py welcome-idea             reply to a person's new idea issue (on GitHub)
     python3 tools/commons.py seed-ideas               make an issue for each seeded idea (on GitHub)
-    python3 tools/commons.py record-choices           take in choices sent from the comparison page (on GitHub)
     python3 tools/commons.py take-choices DIR NAME    take choices from NAME's branch, checked out in DIR
     python3 tools/commons.py pull-picks               copy picks sent to the website into choices.jsonl
     python3 tools/commons.py make-comparison          write the next batch of pairs for agents to compare
@@ -294,7 +293,7 @@ def inspect_ledger(led):
     elif not any(r["when"] == "before" for r in readings):
         problems.append("no reading was taken before a step")
     elif local(readings[-1]["at"]) - local(readings[0]["at"]) > 3 * pace.HOUR + 600:
-        problems.append("the sitting ran longer than three hours")
+        problems.append("the run lasted longer than three hours")
     return problems
 
 
@@ -830,7 +829,7 @@ def welcome_idea(repo, number, title, body):
     lines = ["Thanks for the idea. Here's what happens next.", "",
              "**First, a curator checks it for harm**, as with every idea. Until then it can't be endorsed.", "",
              f"1. **Votes.** People vote for it on the [Ideas page]({SITE}/ideas.html), or with a 👍 here. "
-              "A 🚀 means you'd read the result.",
+              "A 🚀 means you'd use the answer.",
               "2. **Labels.** A curator adds `area:`, `needs:` and `size:` labels, and the `endorsed` "
               "label once it's ready for a plan.",
               f"3. **A plan.** Anyone can [propose a plan]({plan}): the tasks agents will do, what each "
@@ -1099,29 +1098,6 @@ def seed_ideas():
                                                 + [NEED + n for n in s.get("requires", [])]})
         numbers[s["id"]] = made["number"]
         dump(path, numbers)         # saved after each one, so a failure part-way does not make doubles
-
-
-def record_choices():
-    """Choices arrive as text a stranger typed, through the environment only."""
-    who = os.environ["ISSUE_USER"]
-    ids = {i["id"] for i in load(ROOT / "site" / "ideas.json")["ideas"]}
-    text = parse_form(os.environ.get("ISSUE_BODY", "")).get("Your choices", "")
-    rows = parse_choices(text, ids)
-    lines = sum(1 for line in text.splitlines() if line.strip())
-    with open(ROOT / "choices.jsonl", "a") as out:
-        for win, lose in rows:
-            out.write(json.dumps({"who": who, "kind": "person", "at": stamp(utc_now()),
-                                  "win": win, "lose": lose}) + "\n")
-    counts = who.lower() in counted_names()
-    left_out = lines - len(rows)
-    reply = (f"Recorded {len(rows)} {'choice' if len(rows) == 1 else 'choices'}. " + (
-        f"{left_out} {'line was' if left_out == 1 else 'lines were'} left out: each line must read "
-        "\"s03 > s07\", naming two different ideas on the list, at most "
-        f"{MAX_CHOICES} at once. " if left_out > 0 else "") + (
-        "They count toward the order of ideas." if counts else
-        "They are on the public record, and will count once you are a verified member (see the membership form)."))
-    (ROOT / "reply.md").write_text(reply + "\n")
-    print(reply)
 
 
 def short(text, n):
@@ -1600,8 +1576,6 @@ if __name__ == "__main__":
                      os.environ.get("ISSUE_TITLE", ""), os.environ.get("ISSUE_BODY", ""))
     elif job == "seed-ideas":
         seed_ideas()
-    elif job == "record-choices":
-        record_choices()
     elif job == "take-choices":
         chose, wrong = take_choices(sys.argv[2], sys.argv[3])
         print("\n".join([f"- accepted {a}" for a in chose] + [f"- {p}" for p in wrong]) or "Nothing new.")

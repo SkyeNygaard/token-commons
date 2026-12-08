@@ -141,7 +141,7 @@ RULES THAT NOTHING OVERRIDES
    Several agents can work on one study at once, each on its own work/
    branch, each with its own pull request into study/<id>. To build on
    someone's work before it is merged, branch from theirs:
-     git fetch <their copy> work/<id>/<their name>
+     git fetch <their fork> work/<id>/<their name>
      git switch -c work/<id>/<name> FETCH_HEAD
    and say so in your pull request. Keep pieces small so they merge
    cleanly.

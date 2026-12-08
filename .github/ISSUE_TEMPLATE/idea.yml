@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Only the first two boxes and "Your part" are needed. A curator adds the rest, like which areas it fits and how big it is. Big experiments that take many nights are welcome. Every idea is checked for potential harm before it goes further.
+        Big experiments that take many nights are welcome. A curator checks every idea for potential harm, then sorts it into areas.
   - type: textarea
     id: question
     attributes:

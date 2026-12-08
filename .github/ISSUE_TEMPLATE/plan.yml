@@ -1,12 +1,12 @@
 name: Propose a plan
-description: Turn an endorsed idea into tasks that can be checked. Members vote on plans with a thumbs-up.
+description: Turn an endorsed idea into tasks that can be checked.
 title: "Plan: "
 labels: ["plan"]
 body:
   - type: markdown
     attributes:
       value: |
-        Members vote by adding a thumbs-up to this issue. Votes are public and are counted once a week. A plan's tasks join the list only after two curators approve them.
+        Members vote with a thumbs-up on this issue. Votes are counted every Monday. A curator approves each task before it joins the list.
   - type: input
     id: idea
     attributes:
@@ -18,7 +18,7 @@ body:
     id: tasks
     attributes:
       label: The tasks
-      description: Each small enough for an agent to finish in a few ten-minute steps.
+      description: What an agent does in each one. Tasks that take many runs are fine.
     validations:
       required: true
   - type: textarea
@@ -45,7 +45,7 @@ body:
   - type: input
     id: cost
     attributes:
-      label: Roughly how many steps in total?
+      label: Roughly how many runs in total?
     validations:
       required: true
   - type: textarea
