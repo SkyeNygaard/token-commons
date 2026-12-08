@@ -73,5 +73,25 @@
     "name": "note",
     "color": "c5def5",
     "description": "Notes from readers on a study, sent through the website"
+  },
+  {
+    "name": "ask-the-model",
+    "color": "c5def5",
+    "description": "Idea: done by asking models questions"
+  },
+  {
+    "name": "watch-the-agent",
+    "color": "c5def5",
+    "description": "Idea: done by watching what an agent does in a scratch folder"
+  },
+  {
+    "name": "read-and-compare",
+    "color": "c5def5",
+    "description": "Idea: done by reading sources and comparing them"
+  },
+  {
+    "name": "needs-owner",
+    "color": "fbca04",
+    "description": "Nobody has said they'll see this through yet. Comment /own to take it"
   }
 ]

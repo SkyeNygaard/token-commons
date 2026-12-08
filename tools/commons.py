@@ -743,6 +743,27 @@ def rank_ideas(ideas, choices, counted, agent_weight=0):
     return ranked, dict(agreement(pooled), by_family={f: agreement(a) for f, a in sorted(agents.items())})
 
 
+IDEA_LABELS = {"ask the model": "ask-the-model", "watch the agent": "watch-the-agent",
+               "read and compare": "read-and-compare"}
+
+
+def sync_idea_labels(repo, issue, idea):
+    """Keep an idea issue's filter labels in step: its kind, and needs-owner while nobody owns it.
+    Labels a person added by hand are left alone; a failure here never stops the build."""
+    want = {IDEA_LABELS[idea["kind"]]} if idea.get("kind") in IDEA_LABELS else set()
+    if not idea.get("owners"):
+        want.add("needs-owner")
+    managed = set(IDEA_LABELS.values()) | {"needs-owner"}
+    have = {label["name"] for label in issue.get("labels", [])} & managed
+    try:
+        if want - have:
+            github(f"/repos/{repo}/issues/{issue['number']}/labels", {"labels": sorted(want - have)})
+        for name in sorted(have - want):
+            github(f"/repos/{repo}/issues/{issue['number']}/labels/{name}", method="DELETE")
+    except Exception as err:    # labels are a convenience; the ranking matters more
+        print(f"labels on #{issue['number']} not updated: {err}")
+
+
 def build_ideas(root=ROOT):
     """Seeded ideas plus people's idea issues, with their standing. Reads GitHub only when it can."""
     numbers_path = root / "ideas" / "seeded.json"
@@ -775,6 +796,7 @@ def build_ideas(root=ROOT):
                 kind = {"+1": "amplified", "rocket": "waiting"}.get(r["content"])
                 if kind:
                     by_number[issue["number"]][kind].append(r["user"]["login"])
+            sync_idea_labels(repo, issue, by_number[issue["number"]])
     voted = idea_votes(root)
     for idea in ideas:      # a vote on the Ideas page backs an idea just as a thumbs-up on its issue does
         idea["amplified"] = idea.get("amplified", []) + voted.get(idea["id"], [])

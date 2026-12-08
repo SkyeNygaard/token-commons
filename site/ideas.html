@@ -49,10 +49,8 @@
       <tbody id="list-body"></tbody>
     </table>
   </div>
-  <p class="small soft" id="agents"></p>
 </section>
 </main>
-<footer><div class="wrap">All picks: <a href="https://github.com/SkyeNygaard/token-commons/blob/main/choices.jsonl">choices.jsonl</a></div></footer>
 <script>
   const REPO = "SkyeNygaard/token-commons";
   const $ = function (id) { return document.getElementById(id); };
@@ -265,20 +263,6 @@
   }
   fetch("ideas.json").then(function (r) { return r.json(); }).then(function (data) {
     ideas = data.ideas;
-    const agree = data.agents_agree_with_people || {}, order = data.agents_order || {};
-    const names = { claude: "Claude", gpt: "GPT", gemini: "Gemini", other: "other" };
-    const lines = [];
-    if (agree.of) lines.push("On the " + agree.of + " match-ups both have judged, agents agreed with people " + agree.same + " times.");
-    Object.keys(Object.assign({}, agree.by_family, order)).sort().forEach(function (f) {
-      const a = (agree.by_family || {})[f] || { same: 0, of: 0 }, o = order[f];
-      if (!a.of && !o) return;
-      let t = (names[f] || f) + " models: ";
-      if (a.of) t += "same winner as people " + a.same + " of " + a.of;
-      if (o && o.answers) t += (a.of ? "; " : "") + "picked whichever idea was listed first " + Math.round(100 * o.first_listed / o.answers) +
-        "% of the time, and the same idea both ways round on " + o.same_both_ways + " of " + o.pairs + " pairs";
-      lines.push(t + ".");
-    });
-    $("agents").textContent = lines.join(" ");
     showList(); update(); nextPair();
   }).catch(function () { $("pair").replaceChildren(el("p", "The ideas didn't load. Try refreshing.")); });
 </script>
