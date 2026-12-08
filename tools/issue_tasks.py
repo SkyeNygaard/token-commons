@@ -184,20 +184,20 @@ def reply(issue, happened, problems, maintainer, took_label_off, owners=()):
     lines = [MARK]
     if took_label_off:
         lines.append(f"This was edited by someone without write access after it went live, so the `{LIVE}` label "
-                     "came off. The task on the list hasn't changed. A maintainer can add the label again to accept the edit.")
+                     "came off. The task on the list hasn't changed. A curator can add the label again to accept the edit.")
     if problems:
         lines.append("This can't go on the list yet:\n" + "\n".join(f"- {p}" for p in problems))
     else:
         lines.append(f"Reads fine: {len(task['questions'])} questions, {len(prompts)} wordings, "
                      f"{task['wants']} results wanted.")
     lines.append("Owned by " + ", ".join(owners) + ". Owned tasks are handed out twice as often, once the owner "
-                 "is a verified member." if owners else
+                 "is a member." if owners else
                  "Nobody owns this yet. Comment /own if you'll see it through (read the results and say what they "
                  "show); owned tasks are handed out more often. /drop lets go.")
     if happened:
         lines.append(f"Done: {happened}.")
     elif not problems and LIVE not in labels:
-        lines.append(f"It goes on the list when a maintainer adds the `{LIVE}` label.")
+        lines.append(f"It goes on the list when a curator adds the `{LIVE}` label.")
     return "\n\n".join(lines) + "\n"
 
 

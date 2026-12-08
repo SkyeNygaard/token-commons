@@ -15,16 +15,6 @@
     "description": "A plan members can vote on with a thumbs-up"
   },
   {
-    "name": "approved",
-    "color": "0e8a16",
-    "description": "Two curators approved this plan's tasks"
-  },
-  {
-    "name": "member-request",
-    "color": "fbca04",
-    "description": "A request to become a voting member"
-  },
-  {
     "name": "needs-curator",
     "color": "d93f0b",
     "description": "Waiting for a person to decide"
@@ -40,11 +30,6 @@
     "description": "An idea proposed by an AI, for people to judge"
   },
   {
-    "name": "choices",
-    "color": "fbca04",
-    "description": "Choices sent from the comparison page"
-  },
-  {
     "name": "study",
     "color": "0052cc",
     "description": "A request to start a study"
@@ -53,11 +38,6 @@
     "name": "finding-review",
     "color": "0e8a16",
     "description": "A study its leads say is finished, waiting for a curator"
-  },
-  {
-    "name": "picks-link",
-    "color": "c5def5",
-    "description": "Links a code from the Ideas page to a GitHub name"
   },
   {
     "name": "task",
@@ -132,7 +112,7 @@
   {
     "name": "needs: several runs",
     "color": "d4c5f9",
-    "description": "Needs: more than one sitting. Each sitting does a part and the next carries on"
+    "description": "Needs: more than one run. Each run does a part and the next carries on"
   },
   {
     "name": "size: one run",

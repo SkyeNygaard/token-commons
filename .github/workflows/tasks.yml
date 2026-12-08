@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Check the form, and update the list if a maintainer made the change
+      - name: Check the form, and update the list if a curator made the change
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/issue_tasks.py sync

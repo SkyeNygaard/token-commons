@@ -1,10 +1,9 @@
-name: Collect results from other copies
-# Looks in every copy ("fork") of the project for new commons/ branches. By
-# hand for now. When the project opens, uncomment the schedule.
+name: Collect results from forks
+# Looks in every fork of the project for new commons/ branches, once a day.
 on:
   workflow_dispatch:
-  # schedule:
-  #   - cron: "30 5 * * *"
+  schedule:
+    - cron: "30 5 * * *"
 permissions:
   contents: write
   issues: write

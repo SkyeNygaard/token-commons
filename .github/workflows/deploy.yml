@@ -16,7 +16,7 @@ on:
   # The bot's own commits to main (new results, findings, the ideas order)
   # do not start other jobs by themselves, so redeploy after those jobs.
   workflow_run:
-    workflows: ["Take in a result", "Collect results from other copies", "Studies", "Ideas",
+    workflows: ["Take in a result", "Collect results from forks", "Studies", "Ideas",
                 "Count votes and rebuild the task list", "Tasks"]
     types: [completed]
   workflow_dispatch:

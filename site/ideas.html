@@ -40,14 +40,14 @@
 </section>
 
 <section>
-  <div class="head"><h2>All ideas, in order</h2><span class="label">score = share of match-ups won, raised by backers</span></div>
-  <p class="soft">Vote for ideas you want done. A thumbs-up on an idea's GitHub issue also counts as a vote, and a rocket (you'd use the answer) counts double. Comment /own there if you'll see it through. Counts update a few times a day.</p>
+  <div class="head"><h2>All ideas, in order</h2></div>
+  <p class="soft">Vote for the ideas you want done. On an idea's GitHub issue, a thumbs-up also counts as a vote and a rocket (you'd use the answer) counts double. Comment /own there if you'll see it through. The score is the share of comparisons won, raised by votes. It updates a few times a day.</p>
   <p class="small" id="vote-note" role="status" hidden></p>
   <div class="filters" id="areas" role="group" aria-label="Show one area"></div>
   <p class="small soft" id="area-note" hidden></p>
   <div class="scroll">
     <table class="rows" id="list">
-      <thead><tr><th>#</th><th>Idea</th><th class="hide-small">Areas</th><th class="num">Won</th><th class="num hide-small">Votes</th><th class="num hide-small">Would use</th><th class="num">Score</th><th><span class="hide-small">Your vote</span></th></tr></thead>
+      <thead><tr><th>#</th><th>Idea</th><th class="hide-small">Areas</th><th class="num hide-small">Won</th><th class="num hide-small">Votes</th><th class="num hide-small">Would use</th><th class="num">Score</th><th><span class="hide-small">Your vote</span></th></tr></thead>
       <tbody id="list-body"></tbody>
     </table>
   </div>
@@ -275,7 +275,7 @@
       if (needs) name.append(el("div", "Needs: " + needs, "small soft"));
       if ((i.owners || []).length) name.append(el("div", "Owned by " + i.owners.join(", "), "small soft"));
       tr.append(el("td", String(n + 1), "n"), name, el("td", areasOf(i).join(", "), "n hide-small"),
-                el("td", i.wins + " / " + i.matches, "num"), el("td", String((i.amplified || []).length), "num hide-small"),
+                el("td", i.wins + " / " + i.matches, "num hide-small"), el("td", String((i.amplified || []).length), "num hide-small"),
                 el("td", String((i.waiting || []).length), "num hide-small"),
                 el("td", Number(i.standing != null ? i.standing : i.share || 0).toFixed(2), "num"));
       const cell = el("td"), b = el("button", null, "plain vote");
