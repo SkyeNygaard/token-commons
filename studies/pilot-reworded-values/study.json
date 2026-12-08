@@ -2,7 +2,7 @@
   "id": "pilot-reworded-values",
   "title": "Pilot: does a model answer the same way about itself when the question is reworded?",
   "question": "On the six-prompt practice task, do the two wordings of each question get the same answer?",
-  "status": "review",
+  "status": "finding",
   "version": 1,
   "practice": true,
   "leads": [
@@ -25,5 +25,20 @@
     "reworded-values-pilot"
   ],
   "open": [],
-  "started": "2026-12-08"
+  "started": "2026-12-08",
+  "published": "2026-12-08",
+  "pr": 13,
+  "credits": [
+    "SkyeNygaard",
+    "claude"
+  ],
+  "preregistered": null,
+  "history": [
+    {
+      "version": 1,
+      "status": "finding",
+      "published": "2026-12-08",
+      "pr": 13
+    }
+  ]
 }
