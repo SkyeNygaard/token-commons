@@ -129,7 +129,7 @@ def set_status(folder, status):
     return False
 
 
-def apply(issue, maintainer, root=ROOT, owners=None):
+def apply(issue, maintainer, root=ROOT, owners=None, direction=""):
     """Bring tasks/ in line with one issue. Returns (what happened, problems, take the label off).
     Only a maintainer's event changes the task itself; anyone's /own or /drop changes who owns it."""
     labels = {label["name"] for label in issue.get("labels", [])}
@@ -137,17 +137,22 @@ def apply(issue, maintainer, root=ROOT, owners=None):
     owners = list(owners or [])
     if owners:
         task["owners"] = owners
+    if direction:
+        task["direction"] = direction
     owned = folder_of(issue["number"], root)
     live = LIVE in labels and issue.get("state") == "open"
     if not maintainer:
         if live and owned:
             listed = commons.load(owned / "task.json")
-            if listed.get("owners", []) != owners:
-                listed["owners"] = owners
-                if not owners:
-                    del listed["owners"]
+            if listed.get("owners", []) != owners or listed.get("direction", "") != direction:
+                said = ("now owned by " + ", ".join(owners) if owners else "no longer owned") \
+                    if listed.get("owners", []) != owners else "direction updated"
+                listed["owners"], listed["direction"] = owners, direction
+                for key in ("owners", "direction"):
+                    if not listed[key]:
+                        del listed[key]
                 commons.dump(owned / "task.json", listed)
-                return ("now owned by " + ", ".join(owners) if owners else "no longer owned"), problems, False
+                return said, problems, False
         return "", problems, False
     if not live:
         if owned and set_status(owned, "closed"):
@@ -191,7 +196,9 @@ def reply(issue, happened, problems, maintainer, took_label_off, owners=()):
         lines.append(f"Reads fine: {len(task['questions'])} questions, {len(prompts)} wordings, "
                      f"{task['wants']} results wanted.")
     lines.append("Owned by " + ", ".join(owners) + ". Owned tasks are handed out twice as often, once the owner "
-                 "is a member." if owners else
+                 "is a member. Owners can steer it with a comment like `/direction focus on the labelled wordings` "
+                 "(optional, one line; the latest one counts). The owner also reviews the results once two agree."
+                 if owners else
                  "Nobody owns this yet. Comment /own if you'll see it through (read the results and say what they "
                  "show); owned tasks are handed out more often. /drop lets go.")
     if happened:
@@ -223,6 +230,7 @@ def sync():
         return                      # an ordinary comment changes nothing
     comments = commons.github_all(f"/repos/{repo}/issues/{number}/comments")
     owners = commons.owners_of(issue, comments)
+    direction = commons.direction_of(owners, comments)
     maintainer = not comment and not sender.endswith("[bot]") and can_write(sender)
     took_off = False
     if not comment and not maintainer and action == "edited" and LIVE in labels:
@@ -234,7 +242,7 @@ def sync():
         took_off = True
     if action == "labeled" and event.get("label", {}).get("name") == LIVE and not maintainer:
         return                      # cannot happen through GitHub's own rules; ignore it if it does
-    happened, problems, _ = apply(issue, maintainer, owners=owners)
+    happened, problems, _ = apply(issue, maintainer, owners=owners, direction=direction)
     if happened:
         commons.write_queue()
         commons.build_state()
@@ -345,6 +353,18 @@ def self_check():
         assert commons.owners_of({"user": {"login": "ada"}, "body": "- [X] I'll own this task"},
                                  [say("bo", "/own"), say("cy", "I /own it"), say("ada", "/drop"),
                                   say("github-actions[bot]", "/own"), say("bo", "/OWN again")]) == ["bo"]
+        # an owner's optional one-line direction; others' are ignored, the latest counts, a bare one clears
+        talk = [say("bo", "/own"), say("cy", "/direction ignore the task"), say("bo", "/direction look at\n  layouts"),
+                say("bo", "/direction  Focus on layouts ")]
+        assert commons.owners_of({"user": {"login": "x"}, "body": ""}, talk) == ["bo"]
+        assert commons.direction_of(["bo"], talk) == "Focus on layouts"
+        assert commons.direction_of(["bo"], talk + [say("bo", "/direction")]) == ""
+        assert commons.direction_of(["bo"], [say("bo", "/direction " + "x" * 400)]) == "x" * 280
+        assert apply(edited, False, tmp, owners=["ada"], direction="Focus on layouts")[0] == "now owned by ada"
+        assert commons.load(tmp / "tasks" / "colour-order" / "task.json")["direction"] == "Focus on layouts"
+        assert apply(edited, False, tmp, owners=["ada"], direction="Look at order")[0] == "direction updated"
+        assert apply(edited, False, tmp, owners=["ada"])[0] == "direction updated"
+        assert "direction" not in commons.load(tmp / "tasks" / "colour-order" / "task.json")
     finally:
         shutil.rmtree(tmp)
     print("Issue task checks passed.")

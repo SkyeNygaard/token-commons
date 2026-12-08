@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-08T20:43:10Z",
+  "built": "2026-12-08T21:06:09Z",
   "tasks": [
     {
       "id": "compare-ideas-1",
@@ -19,6 +19,7 @@
       "status": "open",
       "issue": null,
       "owners": [],
+      "direction": "",
       "families": [],
       "stage2": "waiting",
       "stage3": "waiting",
@@ -43,6 +44,7 @@
       "status": "open",
       "issue": null,
       "owners": [],
+      "direction": "",
       "families": [],
       "stage2": "waiting",
       "stage3": "waiting",
@@ -67,6 +69,7 @@
       "status": "open",
       "issue": null,
       "owners": [],
+      "direction": "",
       "families": [],
       "stage2": "waiting",
       "stage3": "waiting",
@@ -91,6 +94,7 @@
       "status": "open",
       "issue": null,
       "owners": [],
+      "direction": "",
       "families": [
         "claude"
       ],
@@ -117,6 +121,7 @@
       "status": "open",
       "issue": null,
       "owners": [],
+      "direction": "",
       "families": [
         "claude"
       ],
@@ -143,6 +148,7 @@
       "status": "open",
       "issue": null,
       "owners": [],
+      "direction": "",
       "families": [
         "claude"
       ],
@@ -169,6 +175,7 @@
       "status": "open",
       "issue": null,
       "owners": [],
+      "direction": "",
       "families": [
         "claude"
       ],
@@ -195,6 +202,7 @@
       "status": "open",
       "issue": null,
       "owners": [],
+      "direction": "",
       "families": [
         "claude"
       ],

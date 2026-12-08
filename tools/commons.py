@@ -761,7 +761,7 @@ def idea_votes(root=ROOT):
     return out
 
 
-OWN = re.compile(r"^\s*/(own|drop)\b", re.I)
+OWN = re.compile(r"^\s*/(own|drop|direction)\b", re.I)
 OWN_BOX = re.compile(r"^- \[[xX]\] I'll own this", re.M)
 
 
@@ -773,13 +773,24 @@ def owners_of(issue, comments):
         owners.append(issue["user"]["login"])
     for c in comments:
         m, who = OWN.match(c.get("body") or ""), c["user"]["login"]
-        if not m or who.endswith("[bot]"):
+        if not m or who.endswith("[bot]") or m.group(1).lower() == "direction":
             continue
         if m.group(1).lower() == "own" and who not in owners:
             owners.append(who)
         elif m.group(1).lower() == "drop" and who in owners:
             owners.remove(who)
     return owners[:10]
+
+
+def direction_of(owners, comments):
+    """An owner's short steer for a task: the latest "/direction ..." comment by a current owner.
+    Optional, one line, at most 280 characters. A bare "/direction" clears it."""
+    found, mine = "", {o.lower() for o in owners}
+    for c in comments:
+        m = re.match(r"^\s*/direction\b(.*)", c.get("body") or "", re.I | re.S)
+        if m and c["user"]["login"].lower() in mine:
+            found = " ".join(m.group(1).split())[:280]
+    return found
 
 
 def rank_ideas(ideas, choices, counted, agent_weight=0):
@@ -1218,7 +1229,7 @@ def build_state(root=ROOT):
                       "practice": bool(task.get("practice") or "practice" in task["title"]),
                       "wants": task.get("wants", 2), "done": len(got), "weight": queue.get(task["id"], 0),
                       "status": task.get("status", "open"), "issue": task.get("issue"),
-                      "owners": task.get("owners", []),
+                      "owners": task.get("owners", []), "direction": task.get("direction", ""),
                       "families": sorted({r.get("family") or "other" for r in got}),
                       "stage2": stage2["tasks"].get(task["id"], {}).get("stage2", "waiting"),
                       **checking.review_status(task, reviews)})

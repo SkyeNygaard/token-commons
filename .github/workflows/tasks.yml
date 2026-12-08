@@ -6,7 +6,7 @@ name: Tasks
 on:
   issues:
     types: [opened, edited, labeled, unlabeled, closed, reopened]
-  issue_comment:          # /own and /drop
+  issue_comment:          # /own, /drop and /direction
     types: [created, edited, deleted]
 permissions:
   contents: write

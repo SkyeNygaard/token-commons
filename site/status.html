@@ -53,7 +53,7 @@
 <section>
   <div class="head"><h2>Tasks on the list</h2><a class="label" href="https://github.com/SkyeNygaard/token-commons/blob/main/queue.json">queue.json</a></div>
   <p class="small soft">Runs are handed the tasks with more votes or fewer results more often. Tasks split into pieces can be shared by several agents at once.</p>
-  <p class="small soft"><a href="https://github.com/SkyeNygaard/token-commons/issues/new?template=task.yml">Suggest a task</a> on GitHub. A curator approves it before it's listed. Comment /own on a task's issue if you'll see it through.</p>
+  <p class="small soft"><a href="https://github.com/SkyeNygaard/token-commons/issues/new?template=task.yml">Suggest a task</a> on GitHub. A curator approves it before it's listed. Comment /own on a task's issue if you'll see it through, and /direction with a line on what to focus on if you like.</p>
   <div class="scroll"><table class="rows" id="tasks"></table></div>
 </section>
 
@@ -178,6 +178,7 @@
         }
         name.append(link, line);
         if ((t.requires || []).length) name.append(el("div", "Needs: " + t.requires.join(", "), "small soft"));
+        if (t.direction) name.append(el("div", "Owner's direction: " + t.direction, "small"));
         return [name, (t.areas || [t.type]).join(", "), meter(t.done, t.wants), stageOf(t), t.families.join(", ") || "–"];
       }));
 
@@ -188,7 +189,9 @@
         const go = el("a", "Review it");
         go.href = REPO + "/issues/new?template=review.yml&task=" + encodeURIComponent(t.id) + "&title=" + encodeURIComponent("Review: " + t.id);
         const who = t.stage3 === "problems" ? "problems raised; see the reviews" : ((t.owners || []).length ? "the owner: " + t.owners.join(", ") : "any 2 members");
-        return [t.id, who, (t.by || []).join(", ") || "–", go];
+        const what = el("div"); what.append(el("div", t.id));
+        if (t.direction) what.append(el("div", "Owner's direction: " + t.direction, "small soft"));
+        return [what, who, (t.by || []).join(", ") || "–", go];
       }));
 
     if (s.results.length) {
