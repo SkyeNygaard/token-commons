@@ -150,11 +150,11 @@
       out.addEventListener("click", function () {
         fetch("/api/logout", { method: "POST" }).finally(function () { me.login = null; showWho(); });
       });
-      w.replaceChildren("Signed in as ", el("strong", me.login), ". Your picks and votes are public. They count if your GitHub account is at least six months old, or once a result of yours has been taken in. ", out);
+      w.replaceChildren("Signed in as ", el("strong", me.login), ". Picks are public. They count if your account is six months old or you've had a result accepted. ", out);
     } else if (me.signin) {
-      w.replaceChildren(signInLink("Sign in with GitHub"), " so your picks and votes count. You can send without signing in, but then they're kept and don't count. Picks are public either way.");
+      w.replaceChildren(signInLink("Sign in with GitHub"), " so your picks and votes count. Picks are public.");
     } else {
-      w.replaceChildren("Picks are public. Sign-in with GitHub is coming soon. Until then picks are kept but don't count yet, and they'll count once you sign in from this browser.");
+      w.replaceChildren("Picks are public. They'll count once GitHub sign-in is ready and you sign in from this browser.");
     }
   }
   function sentNote(target, start) {

@@ -101,7 +101,7 @@
     else {
       table($("running"), [["Task"], ["Who"], ["Maker", "hide-small"], ["Model", "hide-small"], ["Minutes", "num"]],
         n.running.map(function (r) { return [r.task, r.handle, r.family, r.model, r.minutes]; }));
-      $("running").parentNode.after(el("p", "Runs started today (UTC): " + n.today + ". A run not marked done after six hours drops off this list.", "small soft"));
+      $("running").parentNode.after(el("p", "Runs started today (UTC): " + n.today + ".", "small soft"));
     }
   }).catch(function () { $("running").replaceWith(el("p", "Can't show what's running right now.", "soft")); });
 
