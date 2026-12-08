@@ -9,6 +9,7 @@ is public: the tasks, the results, the votes and the code that checks them.
 1. **Ideas.** Anyone suggests a research question as a GitHub issue. People compare
    ideas two at a time on the website, vote for single ideas, or react on the issue
    (thumbs-up = worth doing, rocket = I'd use the answer). Comment `/own` to see an idea through.
+   A curator checks every new idea for harm before it can be endorsed for a plan.
 2. **Tasks.** An idea becomes one or more tasks: exact prompts or sources, written
    before any result exists. A task reaches the list only when someone with write
    access approves it (the `live` label on a "Suggest a task" issue). The list is

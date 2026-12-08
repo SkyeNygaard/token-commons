@@ -46,6 +46,5 @@ body:
     id: harm
     attributes:
       label: Harm
-      description: A curator checks every idea with this ticked before anything else happens.
       options:
         - label: Publishing the answer could help someone cause harm

@@ -817,22 +817,19 @@ def sync_idea_labels(repo, issue, idea, known):
 
 NO_RESPONSE = "_No response_"     # what GitHub writes for a form box left empty
 SITE = "https://token-commons.token-commons.workers.dev"
-HARM_BOX = re.compile(r"^- \[[xX]\] Publishing the answer could help", re.M)
 
 
 def welcome_idea(repo, number, title, body):
     """The bot's first comment on a person's new idea: what happens next, and a link that opens
-    a plan with the idea filled in. An idea ticked as possibly harmful is labelled for a curator."""
+    a plan with the idea filled in. Every new idea is labelled needs-curator for a harm check."""
     from urllib.parse import urlencode
     form = parse_form(body)
     part = form.get("Your part", "")
     plan = f"https://github.com/{repo}/issues/new?" + urlencode(
         {"template": "plan.yml", "idea": str(number), "title": "Plan: " + re.sub(r"^Idea:\s*", "", title)})
-    lines = ["Thanks for the idea. Here's what happens next.", ""]
-    if HARM_BOX.search(body or ""):
-        lines += ["**First, a curator checks it**, because it's ticked as possibly harmful to publish. "
-                  "Nothing else happens until they've said it's fine.", ""]
-    lines += [f"1. **Votes.** People vote for it on the [Ideas page]({SITE}/ideas.html), or with a 👍 here. "
+    lines = ["Thanks for the idea. Here's what happens next.", "",
+             "**First, a curator checks it for harm**, as with every idea. Until then it can't be endorsed.", "",
+             f"1. **Votes.** People vote for it on the [Ideas page]({SITE}/ideas.html), or with a 👍 here. "
               "A 🚀 means you'd read the result.",
               "2. **Labels.** A curator adds `area:`, `needs:` and `size:` labels, and the `endorsed` "
               "label once it's ready for a plan.",
@@ -847,8 +844,7 @@ def welcome_idea(repo, number, title, body):
     else:
         lines.append("It has no owner yet. Anyone can comment `/own` to see it through.")
     github(f"/repos/{repo}/issues/{number}/comments", {"body": "\n".join(lines)})
-    if HARM_BOX.search(body or ""):
-        github(f"/repos/{repo}/issues/{number}/labels", {"labels": ["needs-curator"]})
+    github(f"/repos/{repo}/issues/{number}/labels", {"labels": ["needs-curator"]})
 
 
 def build_ideas(root=ROOT):
@@ -878,7 +874,9 @@ def build_ideas(root=ROOT):
                         "areas": ticked(form.get("Areas")),
                         "requires": ticked(form.get("What it needs from a contributor's computer")),
                         "by": issue["user"]["login"], "issue": issue["number"], "amplified": [], "waiting": [],
-                        "endorsed": any(label["name"] == "endorsed" for label in issue.get("labels", []))}
+                        # endorsed counts only after the harm check, when needs-curator is gone
+                        "endorsed": {"endorsed"} <= {lb["name"] for lb in issue.get("labels", [])}
+                                    and "needs-curator" not in {lb["name"] for lb in issue.get("labels", [])}}
                 if (form.get("Would you use the answer?", "").startswith("Yes") or
                         form.get("Your part", "").startswith(("I'll own", "I'll read"))):
                     idea["waiting"].append(issue["user"]["login"])
@@ -1249,14 +1247,15 @@ def self_check():
         sent.clear()
         welcome_idea("o/r", 31, "Idea: Does it", body)
         text = sent[0][1]["body"]
-        assert sent[0][0] == "/repos/o/r/issues/31/comments" and "curator checks it" in text
+        assert sent[0][0] == "/repos/o/r/issues/31/comments" and "checks it for harm" in text
         assert "template=plan.yml&idea=31&title=Plan%3A+Does+it" in text and "You own this idea" in text
         assert "left \"How you'd find out\" empty" in text
         assert sent[1] == ("/repos/o/r/issues/31/labels", {"labels": ["needs-curator"]}, None)
         sent.clear()
         welcome_idea("o/r", 32, "Idea: x", body.replace("[X]", "[ ]").replace("I'll own it and see it through",
                                                                               "Just passing it on"))
-        assert len(sent) == 1 and "curator checks it" not in sent[0][1]["body"] and "/own" in sent[0][1]["body"]
+        assert sent[1] == ("/repos/o/r/issues/32/labels", {"labels": ["needs-curator"]}, None)   # ticked or not
+        assert "checks it for harm" in sent[0][1]["body"] and "/own" in sent[0][1]["body"]
         assert owners_of({"user": {"login": "ada"}, "body": body}, []) == ["ada"]
         assert owners_of({"user": {"login": "ada"}, "body": body.replace("I'll own it", "I'll read")}, []) == []
     finally:
