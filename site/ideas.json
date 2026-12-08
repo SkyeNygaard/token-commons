@@ -509,45 +509,49 @@
   "areas": [
     {
       "name": "ask the model",
-      "about": "Idea: done by asking models questions"
+      "about": "Ask fresh copies of a model questions and count the answers"
     },
     {
       "name": "build a test set",
-      "about": ""
+      "about": "Write and check new questions or jobs for other tasks to use"
     },
     {
       "name": "grade replies",
-      "about": ""
+      "about": "Have models judge replies that already exist, and check the judges"
     },
     {
       "name": "read and compare",
-      "about": "Idea: done by reading sources and comparing them"
+      "about": "Read sources and build a table where every claim has an exact quote"
     },
     {
       "name": "repeat a published result",
-      "about": ""
+      "about": "Run a published experiment again on current models"
     },
     {
       "name": "watch the agent",
-      "about": "Idea: done by watching what an agent does in a scratch folder"
+      "about": "Give an agent a job in a scratch folder and check what it really did"
     }
   ],
   "requires": [
     {
+      "name": "installs a tool",
+      "about": "A program installed. Your agent asks you first and skips it while you're away"
+    },
+    {
       "name": "network",
-      "about": ""
+      "about": "Reading public web pages"
     },
     {
       "name": "replies only",
-      "about": ""
+      "about": "Model replies and the task's own files. No tools, network or installs"
     },
     {
       "name": "scratch folder",
-      "about": ""
+      "about": "An empty folder made for the task. The agent touches nothing else"
     },
     {
       "name": "several runs",
-      "about": ""
+      "about": "More than one sitting. Each sitting does a part and the next carries on"
     }
   ],
   "agents_agree_with_people": {
