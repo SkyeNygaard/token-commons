@@ -134,17 +134,21 @@ test("the daily fold keeps counts and deletes old rows", async () => {
 
 const KEY = "0123456789abcdef0123456789abcdef";
 
+const as = (cookie) => ({ cookie });
+
 test("picks are saved under a code, never the key, and read back", async () => {
-  const e = env({ schema: false });   // the live database starts without the table
-  const r = await call(e, "POST", "/api/picks", { key: KEY, picks: ["s01 > s02", " i30>s01 ", "s01 > s01", "zz > s01", 5, "s09 > s01"] });
+  const e = signinEnv({ schema: false });   // the live database starts without the table
+  const me = as(await signIn(e));
+  assert.equal((await call(e, "POST", "/api/picks", { key: KEY, picks: ["s01 > s02"] })).status, 401);   // not signed in
+  const r = await call(e, "POST", "/api/picks", { key: KEY, picks: ["s01 > s02", " i30>s01 ", "s01 > s01", "zz > s01", 5, "s09 > s01"] }, me);
   assert.equal(r.status, 200);
   const sent = await r.json();
   assert.equal(sent.saved, 2);
   assert.equal(sent.left_out, 4);
   assert.match(sent.code, /^[0-9a-f]{16}$/);
-  const again = await (await call(e, "POST", "/api/picks", { key: KEY, picks: ["s02 > s01"] })).json();
+  const again = await (await call(e, "POST", "/api/picks", { key: KEY, picks: ["s02 > s01"] }, me)).json();
   assert.equal(again.code, sent.code);                       // same browser, same code
-  const other = await (await call(e, "POST", "/api/picks", { key: "f".repeat(32), picks: ["s02 > s01"] })).json();
+  const other = await (await call(e, "POST", "/api/picks", { key: "f".repeat(32), picks: ["s02 > s01"] }, me)).json();
   assert.notEqual(other.code, sent.code);
   const rows = e.DB.db.prepare("SELECT * FROM picks").all();
   assert.equal(rows.length, 3);                               // one row per sending
@@ -160,8 +164,8 @@ test("picks are saved under a code, never the key, and read back", async () => {
 });
 
 test("votes for one idea are kept with the picks, and only for ideas on the list", async () => {
-  const e = env();
-  const r = await (await call(e, "POST", "/api/picks", { key: KEY, picks: ["+s01", " - i30 ", "+s09", "+", "++s01", "+<b>"] })).json();
+  const e = signinEnv();
+  const r = await (await call(e, "POST", "/api/picks", { key: KEY, picks: ["+s01", " - i30 ", "+s09", "+", "++s01", "+<b>"] }, as(await signIn(e)))).json();
   assert.equal(r.saved, 2);
   assert.equal(r.left_out, 4);
   const list = await (await call(e, "GET", "/api/picks")).json();
@@ -209,56 +213,11 @@ test("bad picks are refused, never stored", async () => {
   assert.equal(put.headers.get("allow"), "GET, POST");
 });
 
-const note = { study: "pilot-reworded-values", kind: "question", text: "Did you try a second model?", name: "Ada" };
-
-test("notes: added, listed after an id, kept as plain text", async () => {
+test("notes can no longer be added; old ones can still be collected", async () => {
   const e = env();
-  const r = await call(e, "POST", "/api/notes", note);
-  assert.equal(r.status, 200);
-  const { id } = await r.json();
-  assert.equal(id, 1);
-  assert.equal((await call(e, "POST", "/api/notes", { ...note, study: "option-order-study", kind: "help",
-    text: "I can run this on Gemini.\r\n\n\n\n\nTonight.\u0000\u202e", name: undefined })).status, 200);
-  const all = (await (await call(e, "GET", "/api/notes")).json()).notes;
-  assert.equal(all.length, 2);
-  assert.equal(all[1].text, "I can run this on Gemini.\n\nTonight.");     // control characters out, blank lines squeezed
-  assert.equal(all[1].name, "");
-  assert.match(all[0].at, /^\d{4}-\d\d-\d\dT/);
-  const later = (await (await call(e, "GET", "/api/notes?after=1")).json()).notes;
-  assert.deepEqual(later.map((n) => n.id), [2]);
-  assert.equal((await call(e, "GET", "/api/notes?after=-1")).status, 400);
+  assert.equal((await call(e, "POST", "/api/notes", { study: "pilot-reworded-values", kind: "question", text: "Did you try a second model?" })).status, 405);
+  assert.deepEqual((await (await call(e, "GET", "/api/notes")).json()).notes, []);
   assert.equal((await call(e, "GET", "/api/notes?after=x")).status, 400);
-});
-
-test("notes: bad input is refused, never stored", async () => {
-  const e = env();
-  const cases = [
-    [{ ...note, study: "no-such-study" }, /study/],
-    [{ ...note, study: "../x" }, /study/],
-    [{ ...note, kind: "spam" }, /kind/],
-    [{ ...note, text: "short" }, /characters/],
-    [{ ...note, text: "x".repeat(1501) }, /characters|JSON/],
-    [{ ...note, text: 5 }, /characters/],
-    [[note], /JSON/],
-    ["{", /JSON/],
-  ];
-  for (const [body, why] of cases) {
-    const r = await call(e, "POST", "/api/notes", body);
-    assert.equal(r.status, 400, JSON.stringify(body).slice(0, 50));
-    assert.match((await r.json()).error, why);
-  }
-  const first = await call(e, "GET", "/api/notes");
-  assert.deepEqual((await first.json()).notes, []);
-  assert.equal((await call(e, "DELETE", "/api/notes")).status, 405);
-});
-
-test("notes: a daily ceiling across everyone", async () => {
-  const e = env();
-  await call(e, "GET", "/api/notes");                     // makes the table
-  const now = Math.floor(Date.now() / 60000);
-  const add = e.DB.db.prepare("INSERT INTO notes (study, kind, text, name, at) VALUES (?, ?, ?, ?, ?)");
-  for (let i = 0; i < 300; i++) add.run("pilot-reworded-values", "question", "x".repeat(10), "", now);
-  assert.equal((await call(e, "POST", "/api/notes", note)).status, 429);
 });
 
 // --- Sign in with GitHub ---------------------------------------------------
@@ -313,9 +272,9 @@ test("sign in with GitHub, then picks are sent under the name", async () => {
   assert.equal((await (await req(e, "GET", SITE + "/api/me")).json()).login, null);
   const sent = await (await req(e, "POST", SITE + "/api/picks", { body: { key: KEY, picks: ["s01 > s02"] }, cookie: session })).json();
   assert.equal(sent.login, "Ada-L");
-  await req(e, "POST", SITE + "/api/picks", { body: { key: KEY, picks: ["s02 > s01"] } });
+  assert.equal((await req(e, "POST", SITE + "/api/picks", { body: { key: KEY, picks: ["s02 > s01"] } })).status, 401);
   const list = await (await req(e, "GET", SITE + "/api/picks")).json();
-  assert.deepEqual(list.sent.map((s) => s.login), ["Ada-L", null]);
+  assert.deepEqual(list.sent.map((s) => s.login), ["Ada-L"]);
   const out = await req(e, "POST", SITE + "/api/logout", { cookie: session });
   assert.match(out.headers.getSetCookie()[0], /tc_session=;.*Max-Age=0/);
 });

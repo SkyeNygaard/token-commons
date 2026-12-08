@@ -54,8 +54,8 @@ is excluded ([`causes/ai-safety/cause.json`](causes/ai-safety/cause.json)).
 
 Picks, votes, reactions and `/own` count from a GitHub account that is at least six
 months old, or that has had a result taken in. Curators always count. The jobs add
-whoever qualifies to [`members.json`](members.json). Picks sent without signing in are
-kept in [`choices.jsonl`](choices.jsonl) but don't count.
+whoever qualifies to [`members.json`](members.json). Sending picks or votes needs a
+GitHub sign-in; every pick is public in [`choices.jsonl`](choices.jsonl).
 
 ## Where it runs
 

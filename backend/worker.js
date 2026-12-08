@@ -8,13 +8,11 @@
 //                      a pick can also be "+s05" (a vote for one idea) or "-s05" (vote taken back)
 //   GET  /api/picks?after=N                                   -> {"sent": [...], "more": bool}
 //
-// Picks are stored under a code worked out from a key the browser keeps to
-// itself, and under the sender's GitHub name if they signed in with GitHub
-// (signin.js). The project's Ideas job copies them into the public
-// choices.jsonl; only signed-in people who qualify count.
-//   POST /api/notes    {"study", "kind", "text", "name"?}     -> {"id"}   a reader adds to a study
-//   GET  /api/notes?after=N                                   -> {"notes": [...]}  for the job that
-//                                                                forwards them to GitHub
+// Sending picks needs a GitHub sign-in (signin.js). They are stored under the
+// GitHub name and a code from a key the browser keeps. The project's Ideas job
+// copies them into the public choices.jsonl; only people who qualify count.
+//   GET  /api/notes?after=N                                   -> {"notes": [...]}  old notes from
+//                                                                readers, for the job that forwards them
 //
 // Everything else is the website's plain files, served without running this
 // code. Built for Cloudflare's free plan: small requests, one or two database
@@ -154,8 +152,9 @@ async function sendPicks(request, env) {
     if (v && ids.has(v[2])) kept.push(v[1] + v[2]);
   }
   if (!kept.length) return json({ error: "no picks between ideas on the list" }, 400);
+  const login = await signedIn(request, env);
+  if (!login) return json({ error: "sign in with GitHub first" }, 401);
   const code = await codeFor(b.key);
-  const login = await signedIn(request, env);      // null if not signed in with GitHub
   // One row per sending, however many picks it holds, so a day of the free
   // plan's database writes goes a long way.
   await withPicksTable(env, () =>
@@ -215,16 +214,8 @@ async function running(env) {
   return json(body, 200, 10);
 }
 
-// Notes: anyone can add a question, a problem, evidence or an offer of help to a
-// study or finding from the website, with no GitHub account. Each one is public.
-// The Studies job on GitHub reads them and posts them on the study's pull
-// request, where its leads see them and a curator can remove abuse. The website
-// shows only how many there are, never their text.
-const KINDS = new Set(["question", "problem", "evidence", "help"]);
-const STUDY = /^[a-z0-9][a-z0-9-]{2,47}$/;
-const NOTE_BODY = 2048;
-const NOTES_PER_DAY = 300;      // across everyone; past this, notes wait until tomorrow
-
+// Notes: readers used to add these from the website without an account. That form
+// is gone; this only lets the Studies job collect any that are left.
 let notesTable = false;
 async function ensureNotes(env) {
   if (notesTable) return;
@@ -233,43 +224,6 @@ async function ensureNotes(env) {
      kind TEXT NOT NULL, text TEXT NOT NULL, name TEXT NOT NULL, at INTEGER NOT NULL)`
   ).run();
   notesTable = true;
-}
-
-let studyCache = { at: 0, ids: new Set() };
-async function studyIds(env, request) {
-  if (Date.now() - studyCache.at < 5 * 60000) return studyCache.ids;
-  const r = await env.ASSETS.fetch(new URL("/data/findings.json", request.url));
-  if (!r.ok) throw new Error("findings.json: " + r.status);
-  const d = await r.json();
-  studyCache = { at: Date.now(), ids: new Set([...d.findings, ...d.in_progress].map((s) => s.id)) };
-  return studyCache.ids;
-}
-
-// Control characters out, runs of blank lines squeezed, ends trimmed.
-const clean = (t) => t.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e]/g, "")
-  .replace(/\n{3,}/g, "\n\n").trim();
-
-async function addNote(request, env) {
-  const type = request.headers.get("content-type") || "";
-  const length = Number(request.headers.get("content-length") || 0);
-  if (!type.startsWith("application/json") || length > NOTE_BODY) return json({ error: "send a small JSON body" }, 400);
-  const raw = await request.text();
-  let b;
-  try { b = raw.length <= NOTE_BODY ? JSON.parse(raw) : null; } catch { b = null; }
-  if (!b || typeof b !== "object" || Array.isArray(b)) return json({ error: "send a small JSON body" }, 400);
-  if (typeof b.study !== "string" || !STUDY.test(b.study) || !(await studyIds(env, request)).has(b.study))
-    return json({ error: "no such study" }, 400);
-  if (!KINDS.has(b.kind)) return json({ error: "kind must be question, problem, evidence or help" }, 400);
-  const text = typeof b.text === "string" ? clean(b.text) : "";
-  if (text.length < 10 || text.length > 1500) return json({ error: "say it in 10 to 1500 characters" }, 400);
-  const name = typeof b.name === "string" ? clean(b.name).replace(/\s+/g, " ").slice(0, 40) : "";
-  await ensureNotes(env);
-  const now = minutes();
-  const today = await env.DB.prepare("SELECT COUNT(*) AS n FROM notes WHERE at >= ?").bind(now - (now % 1440)).first("n");
-  if (today >= NOTES_PER_DAY) return json({ error: "too many notes today; try tomorrow" }, 429);
-  const r = await env.DB.prepare("INSERT INTO notes (study, kind, text, name, at) VALUES (?, ?, ?, ?, ?) RETURNING id")
-    .bind(b.study, b.kind, text, name, now).first("id");
-  return json({ id: r });
 }
 
 async function listNotes(request, env) {
@@ -323,10 +277,9 @@ export default {
       if (pathname === "/api/running" && request.method === "GET") return await running(env);
       if (pathname === "/api/picks" && request.method === "POST") return await sendPicks(request, env);
       if (pathname === "/api/picks" && request.method === "GET") return await listPicks(request, env);
-      if (pathname === "/api/notes" && request.method === "POST") return await addNote(request, env);
       if (pathname === "/api/notes" && request.method === "GET") return await listNotes(request, env);
       const allowed = { "/api/started": "POST", "/api/done": "POST", "/api/running": "GET",
-                        "/api/picks": "GET, POST", "/api/notes": "GET, POST" }[pathname];
+                        "/api/picks": "GET, POST", "/api/notes": "GET" }[pathname];
       if (allowed) {
         const r = json({ error: "use " + allowed }, 405);
         r.headers.set("allow", allowed);
