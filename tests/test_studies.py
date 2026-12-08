@@ -50,6 +50,23 @@ class HostileStudies(unittest.TestCase):
         (self.folder / "study.json").write_text(json.dumps(GOOD))
         self.assertEqual(studies.check_study(self.folder, ROOT, "draft"), [])
 
+    def test_ledger_read_kept_in_inputs(self):
+        """A project file that changed after it was read passes only if inputs/ holds the exact copy read."""
+        root = self.tmp
+        (root / "results" / "t").mkdir(parents=True)
+        (root / "results" / "t" / "r.json").write_text('{"a": 1, "canary": "x"}')
+        old = b'{"a": 1}'
+        import hashlib
+        entry = {"who": "ada", "did": "read the result", "read": [
+            {"path": "results/t/r.json", "sha256": hashlib.sha256(old).hexdigest()}], "wrote": []}
+        (self.folder / "ledger" / "2026-12-08-ada-9.json").write_text(json.dumps(entry))
+        self.assertTrue(any("fingerprint" in p for p in studies.check_ledger(self.folder, root)))
+        (self.folder / "inputs" / "results" / "t").mkdir(parents=True)
+        (self.folder / "inputs" / "results" / "t" / "r.json").write_bytes(b'{"a": 2}')
+        self.assertTrue(any("fingerprint" in p for p in studies.check_ledger(self.folder, root)))
+        (self.folder / "inputs" / "results" / "t" / "r.json").write_bytes(old)
+        self.assertEqual(studies.check_ledger(self.folder, root), [])
+
     def test_bad_study_json_is_refused_not_crashed(self):
         for name, text in BAD_STUDY_JSON.items():
             with self.subTest(name):

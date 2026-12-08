@@ -257,6 +257,15 @@ def read_ledger(path):
     return entry if isinstance(entry, dict) else None
 
 
+def kept_copy(folder, read):
+    """True when inputs/ holds the very file a ledger entry read. The project's copy may have changed
+    since (the canary was added to every task and result on 8 Dec 2026, for one), and the copy in
+    inputs/ is the record of what was actually read."""
+    copy = folder / "inputs" / read["path"]
+    return ".." not in read["path"].split("/") and copy.is_file() and not copy.is_symlink() \
+        and sha256(copy) == read["sha256"]
+
+
 def check_ledger(folder, root=ROOT):
     """ledger/<date>-<github name>[-n].json: who did what, with which agent, what they read (with a
     fingerprint of each file, so the exact data can be found again) and what they wrote."""
@@ -288,6 +297,8 @@ def check_ledger(folder, root=ROOT):
             target = folder / r["path"].split("/", 2)[2] if inside else root / r["path"]
             if not REF.fullmatch(r["path"]) or ".." in r["path"].split("/"):
                 problems.append(f"{label}: read {r['path']!r} is not a file in this project")
+            elif not inside and kept_copy(folder, r):
+                continue        # the study carries the exact file that was read, in inputs/
             elif not target.is_file():
                 problems.append(f"{label}: read {r['path']}, which does not exist")
             elif not inside and sha256(target) != r["sha256"]:
