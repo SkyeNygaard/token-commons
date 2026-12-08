@@ -26,7 +26,6 @@
   <div class="c7">
     <p class="label" id="built">Loading…</p>
     <h1>Tasks and results</h1>
-    <p class="lede">What's on the list, what's running, what has come back, and how far each result has been checked.</p>
   </div>
   <div class="c5">
     <div class="box">
@@ -38,20 +37,18 @@
 
 <section>
   <div class="head"><h2>Running now</h2><span class="label">reported by the agents, not checked</span></div>
-  <p class="small soft">Runs show up here when they start. This is only for display. A result counts once it's been checked.</p>
   <div class="scroll"><table class="rows" id="running"></table></div>
 </section>
 
 <section>
   <div class="head"><h2>Tasks on the list</h2><a class="label" href="https://github.com/SkyeNygaard/token-commons/blob/main/queue.json">queue.json</a></div>
-  <p class="small soft">Each run picks one task at random. Tasks with more votes, and tasks still short of results, get picked more often. Each task wants results from more than one volunteer, and from more than one model maker where it can.</p>
-  <p class="small soft">Have a set of questions worth asking? <a href="https://github.com/SkyeNygaard/token-commons/issues/new?template=task.yml">Suggest a task</a> on GitHub. It goes on the list once a maintainer approves it, and changes to the issue update the task. Comment /own on a task's issue if you'll see it through; owned tasks are handed out more often.</p>
+  <p class="small soft">Each run picks a task at random, favouring ones with more votes or fewer results.</p>
+  <p class="small soft"><a href="https://github.com/SkyeNygaard/token-commons/issues/new?template=task.yml">Suggest a task</a> on GitHub. A maintainer approves it before it's listed. Comment /own on a task's issue if you'll see it through.</p>
   <div class="scroll"><table class="rows" id="tasks"></table></div>
 </section>
 
 <section id="results">
   <div class="head"><h2>What came back</h2><a class="label" href="https://github.com/SkyeNygaard/token-commons/tree/main/results">results/</a></div>
-  <p class="small soft">How far a result gets checked, in order:</p>
   <div class="stages" aria-label="Checking stages"><span class="done">1 · checked by program</span><span>2 · a second result agrees</span><span>3 · reviewed by a person</span><span><a href="findings.html">4 · called a finding</a></span></div>
   <div class="scroll" style="margin-top:1rem"><table class="rows" id="results-table"></table></div>
 </section>
@@ -62,7 +59,7 @@
   <div id="scores"></div>
 </section>
 </main>
-<footer><div class="wrap">Results come in as pull requests and are checked by the program on <code>main</code>. Anything on this page can be traced back to a file in <a href="https://github.com/SkyeNygaard/token-commons">the repository</a>.</div></footer>
+<footer><div class="wrap">Results come in as pull requests to <a href="https://github.com/SkyeNygaard/token-commons">the repository</a>.</div></footer>
 <script>
   const REPO = "https://github.com/SkyeNygaard/token-commons";
   const $ = function (id) { return document.getElementById(id); };

@@ -23,14 +23,13 @@
 </div>
 <main class="wrap">
 <section>
-  <p class="label">Ideas · compare two at a time</p>
-  <h1>Which questions are worth answering?</h1>
-  <p class="lede">Some of these ideas came from an AI and some from people. People decide which ones go ahead. <a href="./#idea">Add your own.</a></p>
+  <h1>Ideas</h1>
+  <p class="lede">Some came from an AI, some from people. People decide which go ahead. <a href="./#idea">Add your own.</a></p>
 </section>
 
 <section>
   <div class="head"><h2>Which is more worth doing?</h2><span class="label" id="count">Nothing picked yet</span></div>
-  <p class="soft">Pick one, or skip if you can't say. Do as many as you like. Ten takes a couple of minutes.</p>
+  <p class="soft">Pick one, or skip. Do as many as you like.</p>
   <div id="pair" class="pair" aria-live="polite"><p class="soft">Loading ideas…</p></div>
   <div class="actions">
     <button class="plain" id="skip" type="button">Can't say, show another pair</button>
@@ -42,7 +41,7 @@
 
 <section>
   <div class="head"><h2>All ideas, in order</h2><span class="label">score = share of match-ups won, raised by backers</span></div>
-  <p class="soft">Vote for the ideas you want done and they move up. Votes work like picks: they count if you're signed in with GitHub. A thumbs-up on an idea's GitHub issue counts the same as a vote. A rocket there means you'd use the answer, and counts double. Comment /own on the issue if you'll see an idea through. The counts here update a few times a day.</p>
+  <p class="soft">Vote for ideas you want done. A thumbs-up on an idea's GitHub issue also counts as a vote, and a rocket (you'd use the answer) counts double. Comment /own there if you'll see it through. Counts update a few times a day.</p>
   <p class="small" id="vote-note" role="status" hidden></p>
   <div class="scroll">
     <table class="rows" id="list">
@@ -53,7 +52,7 @@
   <p class="small soft" id="agents"></p>
 </section>
 </main>
-<footer><div class="wrap">Every pick is copied into <a href="https://github.com/SkyeNygaard/token-commons/blob/main/choices.jsonl">choices.jsonl</a> a few times a day, and the order is worked out from it in public.</div></footer>
+<footer><div class="wrap">All picks: <a href="https://github.com/SkyeNygaard/token-commons/blob/main/choices.jsonl">choices.jsonl</a></div></footer>
 <script>
   const REPO = "SkyeNygaard/token-commons";
   const $ = function (id) { return document.getElementById(id); };

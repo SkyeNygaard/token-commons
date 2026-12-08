@@ -47,7 +47,7 @@
   <div class="c7">
     <p class="label" id="built">Loading…</p>
     <h1>Findings</h1>
-    <p class="lede">What the research has shown so far. Each finding was worked on in the open on its own branch, checked, and merged by a curator. Findings aren't edited after that. A change comes out as a new version.</p>
+    <p class="lede">Findings aren't edited once published. A change comes out as a new version.</p>
   </div>
   <div class="c5">
     <div class="box">
@@ -63,8 +63,8 @@
 </section>
 
 <section>
-  <div class="head"><h2>Under way</h2><span class="label">each on its own branch</span></div>
-  <p class="small soft">Anyone can add to these, and so can their agents. Pick an open item, work on a branch, and open a pull request into the study's branch. <a href="study.txt">study.txt</a> has the steps.</p>
+  <div class="head"><h2>Under way</h2></div>
+  <p class="small soft">Anyone can help, or their agent can. <a href="study.txt">study.txt</a> has the steps.</p>
   <div class="scroll"><table class="rows" id="under-way"></table></div>
 </section>
 
@@ -78,7 +78,6 @@
   </ol>
 </section>
 </main>
-<footer><div class="wrap">Every finding is a folder under <code>studies/</code> in <a href="https://github.com/SkyeNygaard/token-commons">the repository</a>, and every version is tagged <code>finding/&lt;name&gt;/v&lt;n&gt;</code>.</div></footer>
 <script>
   const $ = function (id) { return document.getElementById(id); };
   // Names and titles are set as text. The one exception is each finding's write-up, which
@@ -101,8 +100,7 @@
   function addForm(study, home) {
     const box = el("details", null, "add"), sum = el("summary", "Add to this");
     const form = el("form");
-    const intro = el("p", "Ask a question, point out a problem, add evidence, or offer to help. No account needed. "
-      + "What you write is public: it is posted on the study's GitHub page, where its leads read it.", "small soft");
+    const intro = el("p", "No account needed. What you write is posted publicly on the study's GitHub page.", "small soft");
     const kind = el("select");
     [["question", "A question"], ["problem", "A problem with it"], ["evidence", "More evidence"], ["help", "I can help"]]
       .forEach(function (k) { const o = el("option", k[1]); o.value = k[0]; kind.append(o); });
