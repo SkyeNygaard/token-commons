@@ -35,7 +35,7 @@ import pace  # noqa: E402  the tested pacing rule
 VERSION = "0.1"     # the instructions version this list is written for
 STEP = 3            # points a sitting must leave for one step (site/run.txt, section B)
 GRACE = 1           # readings are whole numbers, so allow one point of rounding
-SITE = os.environ.get("TOKEN_COMMONS_SITE", "https://token-commons.pages.dev")
+SITE = os.environ.get("TOKEN_COMMONS_SITE", "https://token-commons.token-commons.workers.dev")
 
 
 def load(path):

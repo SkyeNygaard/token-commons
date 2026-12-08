@@ -263,7 +263,7 @@ test("notes: a daily ceiling across everyone", async () => {
 
 // --- Sign in with GitHub ---------------------------------------------------
 
-const SITE = "https://token-commons.pages.dev", CB = "https://token-commons-api.token-commons.workers.dev";
+const SITE = "https://token-commons.token-commons.workers.dev", CB = "https://token-commons-api.token-commons.workers.dev";
 function signinEnv(opts) {
   return Object.assign(env(opts), { GITHUB_CLIENT_ID: "Iv1.test", GITHUB_CLIENT_SECRET: "s3cret", CALLBACK_ORIGIN: CB });
 }

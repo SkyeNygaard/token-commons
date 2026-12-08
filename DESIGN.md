@@ -710,7 +710,7 @@ Not made yet, and why:
 - **There is no backend.** GitHub does the work: files in the repository and
   the jobs that run on it. Nothing knows a sitting is under way until its
   result has been pushed and checked.
-- **The website is online** at <https://token-commons.pages.dev>,
+- **The website is online** at <https://token-commons.token-commons.workers.dev>,
   on Cloudflare, as plain files with no program behind them. Cloudflare serves
   plain files without charge. It still carries the "not open yet" notice and
   tells search engines to stay away.
@@ -857,9 +857,8 @@ Keep it at Cloudflare. Two small changes when the repository goes public:
   `npx wrangler deploy` by hand. This needs a Cloudflare API token, limited to
   editing Workers, saved as a secret in the public repository. Only jobs on
   `main` can read it, never a contributor's pull request.
-- **The address is `token-commons.pages.dev`** (decided by Skye on 8
-  December; it was `token-commons.token-commons.workers.dev` before), on the
-  free account, so it does not include Skye's name. A domain
+- **The address is `token-commons.token-commons.workers.dev`**, the free
+  account's own name, so it does not include Skye's. A domain
   of the project's own would cost about $10 a year, so it is out under the
   no-charges rule. The alternative free address is
   `<organization>.github.io` through GitHub Pages; the "Publish the website"
@@ -928,17 +927,14 @@ limit works on the free plan (20 requests a minute from one address, then
 429). The old `token-commons` Worker on the other account, at
 `token-commons.skyenygaard.workers.dev`, was deleted on 8 December.
 
-**Shorter address (8 December).** Skye chose `token-commons.pages.dev`. A
-Workers address always has two names before `workers.dev`; a Pages address
-has one. Pages cannot hold the backend by itself: its programs get no rate
-limits and no daily job. So the work is split. The Pages project
-`token-commons` (folder `pages/`) serves `site/` and passes every `/api/`
-request, unchanged and with the visitor's address, to the Worker, renamed
-`token-commons-api` so the two names cannot be confused, through a service
-binding. The Worker keeps the database, the limits and the daily job; its own
-`workers.dev` address still answers too. Tested locally with both running
-(`wrangler dev` and `wrangler pages dev`). Pages requests that run the
-pass-through count towards the same free 100,000 a day; plain files do not.
+**Shorter address (8 December): looked at, not taken.** A Workers address
+always has two names before `workers.dev`. Skye first chose
+`token-commons.pages.dev`, but Cloudflare's tool now only makes a Pages
+project (the only kind with a `pages.dev` address) when forced, as Pages is
+being folded into Workers. Skye then chose to stay on
+`token-commons.token-commons.workers.dev`. The Worker was renamed
+`token-commons-api`; the deploy job also deploys the same program as
+`token-commons`, which serves the address people have.
 
 ### 5. Order of work
 
@@ -1378,7 +1374,7 @@ the name and number and is then dropped. The sign-in is a cookie signed with a
 key made from the app's secret, so it needs no database.
 
 - GitHub allows one return address, and the site has more than one
-  (`pages.dev`, two `workers.dev` names). GitHub always returns to
+  (two `workers.dev` names). GitHub always returns to
   `CALLBACK_ORIGIN` (`token-commons-api.token-commons.workers.dev`), which
   sends the person back to the site they started from with a two-minute
   ticket in the `#` part of the address. The page swaps the ticket for the
@@ -1394,7 +1390,7 @@ key made from the app's secret, so it needs no database.
 **Setting it up (Skye, once).**
 
 1. GitHub, Settings, Developer settings, OAuth Apps, New OAuth App. Name
-   "Token Commons", homepage `https://token-commons.pages.dev`, callback
+   "Token Commons", homepage `https://token-commons.token-commons.workers.dev`, callback
    `https://token-commons-api.token-commons.workers.dev/api/callback`.
 2. Put the Client ID into `GITHUB_CLIENT_ID` in `wrangler.jsonc` (it is public).
 3. Generate a client secret and run, in the repository folder,

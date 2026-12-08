@@ -858,7 +858,7 @@ def start():
     return 0
 
 
-BACKEND = os.environ.get("BACKEND", "https://token-commons.pages.dev")
+BACKEND = os.environ.get("BACKEND", "https://token-commons.token-commons.workers.dev")
 KIND_WORDS = {"question": "A question", "problem": "A problem", "evidence": "More evidence", "help": "An offer of help"}
 
 

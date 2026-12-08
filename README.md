@@ -33,11 +33,11 @@ Why, and how it is meant to work: [PLAN.md](PLAN.md) and [DESIGN.md](DESIGN.md).
 
 ## Where it is online
 
-<https://token-commons.pages.dev>, on Cloudflare Pages, on the free "Token
-Commons" account. Pages serves `site/` and hands everything under `/api/` to
-the backend Worker `token-commons-api` (`backend/worker.js`, `wrangler.jsonc`).
-To update after changes: `npx wrangler deploy` in this folder for the backend,
-then `npx wrangler pages deploy` in `pages/` for the site. It is not announced, carries the "not
+<https://token-commons.token-commons.workers.dev>, a Worker on the free "Token Commons"
+Cloudflare account: `site/` as plain files, with `/api/` run by
+`backend/worker.js` (`wrangler.jsonc`). The same program also answers at
+`token-commons-api.token-commons.workers.dev`. Every change to main is
+deployed by the "Put the website live" job. It is not announced, carries the "not
 open yet" notice, and tells search engines to stay away. `status.html` shows
 the tasks, what has come back and the scores.
 

@@ -7,7 +7,7 @@
 //   POST /api/logout                  -> clears it
 //
 // GitHub only allows one address to come back to, and the site has more than one
-// (pages.dev and workers.dev), so GitHub always comes back to CALLBACK_ORIGIN, which
+// (two workers.dev names), so GitHub always comes back to CALLBACK_ORIGIN, which
 // sends the person on to the site they started from with a ticket. The ticket only works
 // in the browser that started, which holds a matching nonce cookie.
 //
@@ -23,7 +23,6 @@ const SESSION_DAYS = 90;
 const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const BACK = /^\/[A-Za-z0-9._\/-]{0,100}$/;
 const SITES = [
-  "https://token-commons.pages.dev",
   "https://token-commons.token-commons.workers.dev",
   "https://token-commons-api.token-commons.workers.dev",
 ];

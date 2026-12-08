@@ -5,14 +5,14 @@ name: Put the website live
 #
 # Needs one repository secret, CLOUDFLARE_API_TOKEN: the account token "CI/CD
 # token for token-commons" on that account (Individual Workers Editor on the
-# token-commons and token-commons-api Workers, Pages Edit). A Worker with any
+# token-commons and token-commons-api Workers). A Worker with any
 # other name must be added to that token first. Until
 # it exists this job does nothing. It always deploys main as it is, and never
 # runs anything from a pull request, so a contributor's change cannot reach the token.
 on:
   push:
     branches: [main]
-    paths: ["site/**", "backend/**", "pages/**", "wrangler.jsonc", ".github/workflows/deploy.yml"]
+    paths: ["site/**", "backend/**", "wrangler.jsonc", ".github/workflows/deploy.yml"]
   # The bot's own commits to main (new results, findings, the ideas order)
   # do not start other jobs by themselves, so redeploy after those jobs.
   workflow_run:
@@ -48,9 +48,3 @@ jobs:
           #    already have (token-commons.token-commons.workers.dev). Its daily job
           #    folds the same rows, which does nothing the second time.
           npx --yes wrangler@4 deploy --name token-commons
-          # 3. The Pages site (token-commons.pages.dev), once that project exists.
-          if npx --yes wrangler@4 pages project list 2>/dev/null | grep -qw token-commons; then
-            (cd pages && npx --yes wrangler@4 pages deploy --branch main --commit-dirty=true)
-          else
-            echo "No Pages project called token-commons yet, so pages/ was not deployed." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
