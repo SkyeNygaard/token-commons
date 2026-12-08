@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you. An idea waits here until one member endorses it. Then someone, a person or an agent, turns it into a plan that members vote on.
+        Only the first two boxes and "Your part" are needed. A curator adds the rest, like which areas it fits and how big it is. Big experiments that take many nights are welcome.
   - type: textarea
     id: question
     attributes:
@@ -18,90 +18,34 @@ body:
     id: why
     attributes:
       label: Why it matters
-      description: What decision or belief would change depending on the answer?
-    validations:
-      required: true
-  - type: checkboxes
-    id: areas
-    attributes:
-      label: Areas
-      description: Tick any that fit. Curators can add new areas as "area:" labels on GitHub.
-      options:
-        - label: ask the model
-        - label: watch the agent
-        - label: read and compare
-        - label: grade replies
-        - label: build a test set
-        - label: repeat a published result
-  - type: textarea
-    id: measure
-    attributes:
-      label: How it would be measured
-      description: What would be done, how many times, and the number that comes out. Leave empty if you're not sure.
-  - type: checkboxes
-    id: requires
-    attributes:
-      label: What it needs from a contributor's computer
-      description: Tick everything it needs. Contributors' agents only take work the contributor has allowed. Anything that needs a program installed is only done after the contributor says yes.
-      options:
-        - label: replies only
-        - label: scratch folder
-        - label: network
-        - label: installs a tool
-        - label: several runs
-  - type: dropdown
-    id: size
-    attributes:
-      label: How big is it?
-      description: Bigger experiments, spread over many runs, are welcome.
-      options:
-        - One run (under an hour of agent time)
-        - A few runs
-        - Many runs (a week or more of nights)
-        - Not sure
-  - type: input
-    id: time
-    attributes:
-      label: Time and allowance
-      description: Your best guess, like "about 10 one-hour runs". Say which models or makers it needs, if any.
-  - type: dropdown
-    id: use
-    attributes:
-      label: Would you use the answer?
-      description: A question with someone waiting for the answer goes ahead of one without.
-      options:
-        - "Yes: I will read the result and say whether it answers my question"
-        - Maybe
-        - No, I am passing the idea on
+      description: What would someone decide or believe differently, depending on the answer?
     validations:
       required: true
   - type: textarea
-    id: prior
+    id: how
     attributes:
-      label: What you already know
-      description: Papers, posts or results that bear on it. Leave empty if none.
-  - type: checkboxes
-    id: owner
+      label: How you'd find out
+      description: What an agent would do, and what result would settle it. Leave empty if you're not sure. Someone can work it out with you.
+  - type: textarea
+    id: known
     attributes:
-      label: Owner
-      description: An owner sees it through, reads the results and says what they show. Owned ideas move up sooner. Anyone can also own it later by commenting /own, and let go with /drop.
-      options:
-        - label: I'll own this idea
+      label: What's already known
+      description: Links to papers, posts or results on this. Leave empty if none.
   - type: dropdown
+    id: part
+    attributes:
+      label: Your part
+      description: An owner sees the idea through, reads the results and says what they show. Owned ideas move up sooner. Anyone can own it later by commenting /own, and let go with /drop.
+      options:
+        - I'll own it and see it through
+        - I'll read the result
+        - Just passing it on
+    validations:
+      required: true
+  - type: checkboxes
     id: harm
     attributes:
-      label: Could publishing an answer cause harm?
+      label: Harm
+      description: A curator checks every idea with this ticked before anything else happens.
       options:
-        - "No"
-        - Not sure
-        - "Yes"
-    validations:
-      required: true
-  - type: dropdown
-    id: cause
-    attributes:
-      label: Cause
-      options:
-        - AI safety
-    validations:
-      required: true
+        - label: Publishing the answer could help someone cause harm

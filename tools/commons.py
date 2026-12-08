@@ -9,6 +9,7 @@
     python3 tools/commons.py intake DIR NAME          take passing results from NAME's branch, checked out in DIR
     python3 tools/commons.py collect                  the same, from every copy of the project (on GitHub)
     python3 tools/commons.py build-ideas              seeds + idea issues + choices -> site/ideas.json
+    python3 tools/commons.py welcome-idea             reply to a person's new idea issue (on GitHub)
     python3 tools/commons.py seed-ideas               make an issue for each seeded idea (on GitHub)
     python3 tools/commons.py record-choices           take in choices sent from the comparison page (on GitHub)
     python3 tools/commons.py take-choices DIR NAME    take choices from NAME's branch, checked out in DIR
@@ -682,7 +683,7 @@ def owners_of(issue, comments):
     """Who has said they own an idea or task: the author by ticking the form's box, anyone by
     commenting /own (and /drop to let go). In the order they said so."""
     owners = []
-    if OWN_BOX.search(issue.get("body") or ""):
+    if OWN_BOX.search(issue.get("body") or "") or parse_form(issue.get("body") or "").get("Your part", "").startswith("I'll own"):
         owners.append(issue["user"]["login"])
     for c in comments:
         m, who = OWN.match(c.get("body") or ""), c["user"]["login"]
@@ -748,7 +749,7 @@ def rank_ideas(ideas, choices, counted, agent_weight=0):
 # Experiment areas and what a task needs from a volunteer's computer are plain GitHub labels,
 # "area: ..." and "needs: ...". Anyone with write access can add a new one on GitHub and it
 # shows up on the website at the next build; nothing here lists them.
-AREA, NEED = "area: ", "needs: "
+AREA, NEED, SIZE = "area: ", "needs: ", "size: "
 # A task made before tasks carried areas gets these from its type.
 TYPE_DEFAULTS = {"ask-the-model": (["ask the model"], ["replies only"]),
                  "evidence-table": (["read and compare"], ["replies only"])}
@@ -814,6 +815,42 @@ def sync_idea_labels(repo, issue, idea, known):
         print(f"labels on #{issue['number']} not updated: {err}")
 
 
+NO_RESPONSE = "_No response_"     # what GitHub writes for a form box left empty
+SITE = "https://token-commons.token-commons.workers.dev"
+HARM_BOX = re.compile(r"^- \[[xX]\] Publishing the answer could help", re.M)
+
+
+def welcome_idea(repo, number, title, body):
+    """The bot's first comment on a person's new idea: what happens next, and a link that opens
+    a plan with the idea filled in. An idea ticked as possibly harmful is labelled for a curator."""
+    from urllib.parse import urlencode
+    form = parse_form(body)
+    part = form.get("Your part", "")
+    plan = f"https://github.com/{repo}/issues/new?" + urlencode(
+        {"template": "plan.yml", "idea": str(number), "title": "Plan: " + re.sub(r"^Idea:\s*", "", title)})
+    lines = ["Thanks for the idea. Here's what happens next.", ""]
+    if HARM_BOX.search(body or ""):
+        lines += ["**First, a curator checks it**, because it's ticked as possibly harmful to publish. "
+                  "Nothing else happens until they've said it's fine.", ""]
+    lines += [f"1. **Votes.** People vote for it on the [Ideas page]({SITE}/ideas.html), or with a 👍 here. "
+              "A 🚀 means you'd read the result.",
+              "2. **Labels.** A curator adds `area:`, `needs:` and `size:` labels, and the `endorsed` "
+              "label once it's ready for a plan.",
+              f"3. **A plan.** Anyone can [propose a plan]({plan}): the tasks agents will do, what each "
+              "result would mean, and a prediction, all written before any results exist.",
+              "4. **Runs, then a finding.** Contributors' agents run the tasks over as many nights as it "
+              "takes. A study turns the results into a finding.", ""]
+    if not form.get("How you'd find out") or form["How you'd find out"].strip() == NO_RESPONSE:
+        lines += ["You left \"How you'd find out\" empty. That's fine: anyone can suggest a way in a comment here.", ""]
+    if part.startswith("I'll own"):
+        lines.append("You own this idea. Comment `/drop` if you want to let go of it.")
+    else:
+        lines.append("It has no owner yet. Anyone can comment `/own` to see it through.")
+    github(f"/repos/{repo}/issues/{number}/comments", {"body": "\n".join(lines)})
+    if HARM_BOX.search(body or ""):
+        github(f"/repos/{repo}/issues/{number}/labels", {"labels": ["needs-curator"]})
+
+
 def build_ideas(root=ROOT):
     """Seeded ideas plus people's idea issues, with their standing. Reads GitHub only when it can."""
     numbers_path = root / "ideas" / "seeded.json"
@@ -825,7 +862,7 @@ def build_ideas(root=ROOT):
     known = repo_labels(root, repo)
     if os.environ.get("GITHUB_TOKEN"):
         by_number = {i["issue"]: i for i in ideas if i["issue"]}
-        clip = lambda text: str(text or "")[:1500]
+        clip = lambda text: "" if str(text or "").strip() == NO_RESPONSE else str(text or "")[:1500]
         for issue in github_all(f"/repos/{repo}/issues?labels=idea&state=open"):
             if "pull_request" in issue:
                 continue
@@ -834,12 +871,16 @@ def build_ideas(root=ROOT):
                 idea = {"id": f"i{issue['number']}", "kind": "", "source": "a person",
                         "title": clip(re.sub(r"^Idea:\s*", "", issue["title"])),
                         "question": clip(form.get("The question")), "why": clip(form.get("Why it matters")),
-                        "measure": clip(form.get("How it would be measured") or form.get("How could an answer be checked?")),
-                        "needs": clip(form.get("Time and allowance")), "size": clip(form.get("How big is it?"))[:80],
-                        "areas": ticked(form.get("Areas")), "requires": ticked(form.get("What it needs from a volunteer's computer")),
+                        "measure": clip(form.get("How you'd find out") or form.get("How it would be measured")),
+                        "known": clip(form.get("What's already known") or form.get("What you already know")),
+                        "needs": clip(form.get("Time and allowance")),
+                        "size": (tagged(issue.get("labels", []), SIZE) or [clip(form.get("How big is it?"))[:80]])[0],
+                        "areas": ticked(form.get("Areas")),
+                        "requires": ticked(form.get("What it needs from a contributor's computer")),
                         "by": issue["user"]["login"], "issue": issue["number"], "amplified": [], "waiting": [],
                         "endorsed": any(label["name"] == "endorsed" for label in issue.get("labels", []))}
-                if form.get("Would you use the answer?", "").startswith("Yes"):
+                if (form.get("Would you use the answer?", "").startswith("Yes") or
+                        form.get("Your part", "").startswith(("I'll own", "I'll read"))):
                     idea["waiting"].append(issue["user"]["login"])
                 ideas.append(idea)
                 by_number[issue["number"]] = idea
@@ -1200,6 +1241,24 @@ def self_check():
         sync_idea_labels("o/r", {"number": 4, "labels": [{"name": "area: ask the model"}, {"name": "needs-owner"}]},
                          idea, known)
         assert sent == [] and idea["areas"] == ["ask the model"], (sent, idea)
+
+        # a new idea from the form: the welcome comment, the plan link, and the harm check
+        body = ("### The question\n\nDoes it?\n\n### Why it matters\n\nBecause.\n\n### How you'd find out\n\n"
+                "_No response_\n\n### What's already known\n\n_No response_\n\n### Your part\n\n"
+                "I'll own it and see it through\n\n### Harm\n\n- [X] Publishing the answer could help someone cause harm\n")
+        sent.clear()
+        welcome_idea("o/r", 31, "Idea: Does it", body)
+        text = sent[0][1]["body"]
+        assert sent[0][0] == "/repos/o/r/issues/31/comments" and "curator checks it" in text
+        assert "template=plan.yml&idea=31&title=Plan%3A+Does+it" in text and "You own this idea" in text
+        assert "left \"How you'd find out\" empty" in text
+        assert sent[1] == ("/repos/o/r/issues/31/labels", {"labels": ["needs-curator"]}, None)
+        sent.clear()
+        welcome_idea("o/r", 32, "Idea: x", body.replace("[X]", "[ ]").replace("I'll own it and see it through",
+                                                                              "Just passing it on"))
+        assert len(sent) == 1 and "curator checks it" not in sent[0][1]["body"] and "/own" in sent[0][1]["body"]
+        assert owners_of({"user": {"login": "ada"}, "body": body}, []) == ["ada"]
+        assert owners_of({"user": {"login": "ada"}, "body": body.replace("I'll own it", "I'll read")}, []) == []
     finally:
         globals()["github"] = real
 
@@ -1537,6 +1596,9 @@ if __name__ == "__main__":
         build_state()
     elif job == "build-ideas":
         build_ideas()
+    elif job == "welcome-idea":       # text a stranger typed arrives only through the environment
+        welcome_idea(os.environ["GITHUB_REPOSITORY"], int(os.environ["ISSUE_NUMBER"]),
+                     os.environ.get("ISSUE_TITLE", ""), os.environ.get("ISSUE_BODY", ""))
     elif job == "seed-ideas":
         seed_ideas()
     elif job == "record-choices":

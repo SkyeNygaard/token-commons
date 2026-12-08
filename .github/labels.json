@@ -133,5 +133,20 @@
     "name": "needs: several runs",
     "color": "d4c5f9",
     "description": "Needs: more than one sitting. Each sitting does a part and the next carries on"
+  },
+  {
+    "name": "size: one run",
+    "color": "bfdadc",
+    "description": "Size: an agent can do it in one run"
+  },
+  {
+    "name": "size: a few runs",
+    "color": "bfdadc",
+    "description": "Size: a few runs, over a night or two"
+  },
+  {
+    "name": "size: many nights",
+    "color": "bfdadc",
+    "description": "Size: a bigger experiment, many runs over a week or more"
   }
 ]

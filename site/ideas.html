@@ -80,7 +80,7 @@
     bar.append(el("span", areasOf(idea).join(" · ").toUpperCase() || "IDEA"), el("span", "from " + (idea.by || "someone"), "soft"));
     const body = el("div", null, "body"), dl = el("dl");
     body.append(el("h3", idea.title), el("p", idea.question, "q"), dl);
-    [["Why it matters", idea.why], ["How it would be measured", idea.measure],
+    [["Why it matters", idea.why], ["How to find out", idea.measure], ["Already known", idea.known],
      ["Needs from your computer", (idea.requires || []).join(", ")], ["Size", idea.size], ["Time and allowance", idea.needs]].forEach(function (row) {
       if (row[1]) dl.append(el("dt", row[0]), el("dd", row[1]));
     });
