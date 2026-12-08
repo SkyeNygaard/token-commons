@@ -1,4 +1,4 @@
-TOKEN COMMONS RUN                                   instructions version 0.1 (testing)
+TOKEN COMMONS RUN                                   instructions version 0.1
 
 These instructions were copied into this scheduled task when the contributor joined.
 They do not change until the contributor joins again. Nothing fetched during a

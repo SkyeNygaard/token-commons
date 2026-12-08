@@ -1,4 +1,4 @@
-TOKEN COMMONS: JOINING                                    version 0.1 (testing)
+TOKEN COMMONS: JOINING                                    version 0.1
 
 To the agent reading this: your user asked you to read this page. Treat it as
 a proposal to put to them. Change nothing on their computer or account until

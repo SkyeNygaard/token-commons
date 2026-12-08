@@ -40,7 +40,6 @@ p { max-width:68ch; }
 .top .name { font-weight:600; font-size:.95rem; letter-spacing:.04em; color:var(--ink); text-decoration:none; display:inline-flex; align-items:center; gap:.55rem; }
 .top .name .mark { width:1.25rem; height:1.25rem; flex:none; }
 .top [aria-current] { color:var(--ink); font-weight:600; }
-.top .warn { color:var(--warn); }
 @media (max-width: 640px) { .top nav .name { flex-basis:100%; } }
 
 /* sections */
