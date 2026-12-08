@@ -99,7 +99,7 @@ def build_queue(root=ROOT):
         t = load(path)
         if t.get("status") != "open":
             continue
-        if t["type"] == "ask-the-model" and not t.get("practice") and not t.get("pairs") and any(
+        if t["type"] == "ask-the-model" and not t.get("practice") and not t.get("pairs") and not t.get("scoring") and any(
                 len(q["wordings"]) < 5 for q in t.get("questions") or [{"wordings": []}]):
             continue        # one wording proves nothing (research/methods.md, finding 8)
         got = result_dirs(root, t["id"])
@@ -109,6 +109,8 @@ def build_queue(root=ROOT):
             left = max(0, t.get("wants", 2) - len(mine))
             if p["id"] in differs.get(t["id"], ()):
                 left = max(left, 1)
+            if t.get("makers_wanted"):      # keep asking until enough model makers have answered
+                left = max(left, t["makers_wanted"] - len({family_of(led) for _, led in mine}))
             pieces.append({"id": p["id"], "left": left,
                            "done_by": sorted({who(d, led) for d, led in mine})})
         left = -(-sum(p["left"] for p in pieces) // len(pieces))     # results still wanted, per piece on average
@@ -429,15 +431,17 @@ def check_result(folder, root=ROOT, from_branch=False):
     if not (task_dir / "task.json").exists():
         return [f"there is no task called {folder.parent.name}"]
     task, problems = load(task_dir / "task.json"), []
-    allowed = {"ledger.json", "replies.jsonl" if task["type"] == "ask-the-model" else "table.json"}
+    import experiments      # the task types of the multi-run experiments
+    allowed = {"ledger.json", experiments.TYPES.get(task["type"],
+                                                    "replies.jsonl" if task["type"] == "ask-the-model" else "table.json")}
     for f in folder.iterdir():
         if f.is_symlink() or not f.is_file():      # a link could point at anything on the checking computer
             return [f"{f.name} is not a plain file"]
     for f in folder.iterdir():
         if f.name not in allowed:
             problems.append(f"unexpected file {f.name}")
-        elif f.stat().st_size > 200_000:
-            problems.append(f"{f.name} is larger than 200 KB")
+        elif f.stat().st_size > experiments.LIMITS.get(f.name, 200_000):
+            problems.append(f"{f.name} is larger than {experiments.LIMITS.get(f.name, 200_000) // 1000} KB")
         elif f.name != "ledger.json" and PERSONAL.search(f.read_text(errors="replace")):
             problems.append(f"{f.name} may contain a personal detail (an email address or a home folder path)")
     missing = allowed - {f.name for f in folder.iterdir()}
@@ -457,7 +461,9 @@ def check_result(folder, root=ROOT, from_branch=False):
                                if "piece" in ledger else "the task is split into pieces; ledger.json must say which one"]
         if "lease" in ledger and not (isinstance(ledger["lease"], str) and re.fullmatch(r"[0-9a-f]{16}", ledger["lease"])):
             problems.append("ledger.json's lease must be the 16-character id the website handed out")
-        if task["type"] == "ask-the-model":
+        if task["type"] in experiments.TYPES:
+            problems += experiments.check(task_dir, task, piece, folder, from_branch)
+        elif task["type"] == "ask-the-model":
             wanted = [json.loads(line)["id"] for line in (task_dir / "prompts.jsonl").read_text().splitlines() if line.strip()]
             if piece.get("prompts"):
                 wanted = [w for w in wanted if w in piece["prompts"]]
@@ -629,6 +635,8 @@ def summarize(root=ROOT):
                                   "the same result set; 'by_chance' is the agreement expected if the two answers "
                                   "were drawn independently from what came back."),
             "by_model": report})
+    import experiments      # the multi-run experiments have their own scores
+    experiments.summarize(root)
 
 
 # --- ideas -----------------------------------------------------------------
@@ -890,7 +898,10 @@ def rank_ideas(ideas, choices, counted, agent_weight=0):
 AREA, NEED, SIZE = "area: ", "needs: ", "size: "
 # A task made before tasks carried areas gets these from its type.
 TYPE_DEFAULTS = {"ask-the-model": (["ask the model"], ["replies only"]),
-                 "evidence-table": (["read and compare"], ["replies only"])}
+                 "evidence-table": (["read and compare"], ["replies only"]),
+                 "agent-job": (["watch the agent"], ["scratch folder"]),
+                 "conversation": (["ask the model"], ["replies only"]),
+                 "literature-table": (["read and compare"], ["network"])}
 
 
 def task_tags(task):
@@ -1445,6 +1456,8 @@ def self_check():
 
         for task_path in sorted((tmp / "tasks").glob("*/task.json")):
             task = load(task_path)
+            if task.get("scoring") or task.get("pieces"):
+                continue        # the multi-run experiments: tools/experiments.py self-check covers them
             out = tmp / "results" / task["id"] / "ada-2026-12-08"
             out.mkdir(parents=True)
             dump(out / "ledger.json", ledger)

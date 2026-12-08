@@ -64,9 +64,13 @@ def shares(task, folder):
 
 def compare(task, a, b):
     """(agrees, questions that differ) for two result folders of the same task."""
-    if task.get("type") != "ask-the-model" or not task.get("questions"):
+    import experiments
+    if task.get("scoring") in experiments.SCORERS + ("judge-pairs",) and task.get("scoring") != "literature":
+        sa, sb = experiments.measures(task, a), experiments.measures(task, b)
+    elif task.get("type") != "ask-the-model" or not task.get("questions"):
         return True, []
-    sa, sb = shares(task, a), shares(task, b)
+    else:
+        sa, sb = shares(task, a), shares(task, b)
     differ = []
     for q in sorted(set(sa) & set(sb)):
         lo1, hi1 = wilson(*sa[q])

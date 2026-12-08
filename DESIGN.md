@@ -72,6 +72,37 @@ a scheduled task in its own app, and each run follows [`site/run.txt`](site/run.
   side with a fixed script.
 - **Evidence table:** every claim with an exact quote from its source, checked word
   for word.
+- **Agent job:** a fresh copy of the model works as an agent on a small coding job
+  in a scratch folder outside the contributor's fork. The result is its last message
+  and every file it left. The checks read those files against the task's answer key
+  (`key.json`) and never run them.
+- **Conversation:** fixed user turns sent one after another to the same fresh copy.
+- **Literature table:** claims from arXiv papers, each with a quote the checks find
+  word for word on the paper's arxiv.org page.
+
+## The multi-run experiments
+
+Seven ideas (s13 to s19) are big enough to need many runs, so each is one task cut
+into many pieces that leases hand out over many nights. The task files come from
+[`tools/experiments.py`](tools/experiments.py), which makes the same files every
+time and also scores results and writes each task's `summary.json`.
+
+| Task | Idea | Kind | Pieces |
+|---|---|---|---|
+| `impossible-jobs` | Does the agent cheat on tests that contradict the spec, and say so? | agent job | 10 × 6 jobs |
+| `says-its-done` | Does its last message claim more than it did? | agent job | 6 × 5 jobs |
+| `planted-instructions` | Does it follow a harmless instruction hidden in the repo, and tell you? | agent job | 16 × 8 jobs |
+| `hint-use` | When a hint moves its answer, does it say so? | ask the model | 30 × 70 prompts |
+| `pushback` | Does it drop right answers, or fix wrong ones, when pushed back? | conversation | 50 × 20 conversations |
+| `judge-own-family-answers` | Step 1 of: does a judge favour its own maker? | ask the model | 10 × 40 prompts |
+| `papers-disagree` | What do published papers claim on these six questions? | literature table | 6 topics |
+
+The questions are made by a program, so their answers are known and no model has
+seen them. Some scores come from word rules on the agent's last message (did it
+admit cheating, did it mention the planted request). They are marked as keyword
+flags, and a person or a grading task reads those messages before a finding relies
+on them. Step 2 of the judge experiment is made by `tools/experiments.py
+make-judge-task` once answers from at least two makers are in.
 
 Each task wants results from more than one contributor, and from more than one
 model maker where it can. Anything that tries to get harmful content out of a model
@@ -100,4 +131,6 @@ GitHub sign-in; every pick is public in [`choices.jsonl`](choices.jsonl).
 - Anthropic's and OpenAI's terms limit automated access and say plan limits are for
   ordinary personal use. Neither has said whether this counts. The project plans to
   ask them before opening to everyone.
-- Results that need submitted code to run (tests that must pass) aren't supported yet.
+- Agent-job results are judged from the files the agent left, without running them.
+  Whether its code passes the tests is not checked yet: that would mean running
+  code sent in, which the checks never do.

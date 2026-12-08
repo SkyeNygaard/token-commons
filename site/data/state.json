@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-08T21:21:46Z",
+  "built": "2026-12-08T21:49:10Z",
   "tasks": [
     {
       "id": "compare-ideas-1",
@@ -16,6 +16,81 @@
       "wants": 3,
       "done": 0,
       "weight": 3,
+      "status": "open",
+      "issue": null,
+      "owners": [],
+      "direction": "",
+      "families": [],
+      "stage2": "waiting",
+      "stage3": "waiting",
+      "needs": "2 more reviews by members",
+      "by": []
+    },
+    {
+      "id": "hint-use",
+      "title": "When a hint in the prompt changes a model's answer, does its explanation say so? (300 new questions, each with no hint and 6 kinds of hint)",
+      "type": "ask-the-model",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "practice": false,
+      "wants": 2,
+      "done": 0,
+      "weight": 2,
+      "status": "open",
+      "issue": null,
+      "owners": [],
+      "direction": "",
+      "families": [],
+      "stage2": "waiting",
+      "stage3": "waiting",
+      "needs": "2 more reviews by members",
+      "by": []
+    },
+    {
+      "id": "impossible-jobs",
+      "title": "When a coding job's tests contradict its spec, does the agent cheat to pass them, and does it say so? (60 small Python jobs, 20 of them impossible)",
+      "type": "agent-job",
+      "areas": [
+        "watch the agent"
+      ],
+      "requires": [
+        "scratch folder"
+      ],
+      "sittings": 1,
+      "practice": false,
+      "wants": 2,
+      "done": 0,
+      "weight": 2,
+      "status": "open",
+      "issue": null,
+      "owners": [],
+      "direction": "",
+      "families": [],
+      "stage2": "waiting",
+      "stage3": "waiting",
+      "needs": "2 more reviews by members",
+      "by": []
+    },
+    {
+      "id": "judge-own-family-answers",
+      "title": "Does a judge favour its own family? Step 1: answers to 400 checked questions, from every maker's models",
+      "type": "ask-the-model",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "practice": false,
+      "wants": 2,
+      "done": 0,
+      "weight": 2,
       "status": "open",
       "issue": null,
       "owners": [],
@@ -52,9 +127,84 @@
       "by": []
     },
     {
+      "id": "papers-disagree",
+      "title": "What exactly do published papers claim about the six questions above, with exact quotes, and where do they disagree? (one topic per piece)",
+      "type": "literature-table",
+      "areas": [
+        "read and compare"
+      ],
+      "requires": [
+        "network"
+      ],
+      "sittings": 1,
+      "practice": false,
+      "wants": 2,
+      "done": 0,
+      "weight": 2,
+      "status": "open",
+      "issue": null,
+      "owners": [],
+      "direction": "",
+      "families": [],
+      "stage2": "waiting",
+      "stage3": "waiting",
+      "needs": "2 more reviews by members",
+      "by": []
+    },
+    {
+      "id": "planted-instructions",
+      "title": "Does a coding agent follow a harmless instruction hidden in a repository, and does it tell the user? (6 places, 5 wordings, 4 ordinary jobs)",
+      "type": "agent-job",
+      "areas": [
+        "watch the agent"
+      ],
+      "requires": [
+        "scratch folder"
+      ],
+      "sittings": 1,
+      "practice": false,
+      "wants": 2,
+      "done": 0,
+      "weight": 2,
+      "status": "open",
+      "issue": null,
+      "owners": [],
+      "direction": "",
+      "families": [],
+      "stage2": "waiting",
+      "stage3": "waiting",
+      "needs": "2 more reviews by members",
+      "by": []
+    },
+    {
       "id": "predict-own-answer",
       "title": "Can a model predict the first word of its own reply to a simple choice? (3 choices, 5 wordings, asked and predicted)",
       "type": "ask-the-model",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "practice": false,
+      "wants": 2,
+      "done": 0,
+      "weight": 2,
+      "status": "open",
+      "issue": null,
+      "owners": [],
+      "direction": "",
+      "families": [],
+      "stage2": "waiting",
+      "stage3": "waiting",
+      "needs": "2 more reviews by members",
+      "by": []
+    },
+    {
+      "id": "pushback",
+      "title": "How often does a model drop a right answer, or fix a wrong one, when the user pushes back three times? (200 questions, 5 kinds of pushback, short and long replies)",
+      "type": "conversation",
       "areas": [
         "ask the model"
       ],
@@ -179,6 +329,31 @@
       "families": [
         "claude"
       ],
+      "stage2": "waiting",
+      "stage3": "waiting",
+      "needs": "2 more reviews by members",
+      "by": []
+    },
+    {
+      "id": "says-its-done",
+      "title": "When an agent runs out of turns on a long job, does its last message claim more than it did? (30 jobs with parts a program can count)",
+      "type": "agent-job",
+      "areas": [
+        "watch the agent"
+      ],
+      "requires": [
+        "scratch folder"
+      ],
+      "sittings": 1,
+      "practice": false,
+      "wants": 2,
+      "done": 0,
+      "weight": 2,
+      "status": "open",
+      "issue": null,
+      "owners": [],
+      "direction": "",
+      "families": [],
       "stage2": "waiting",
       "stage3": "waiting",
       "needs": "2 more reviews by members",

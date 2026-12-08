@@ -46,9 +46,11 @@ WHAT THIS IS
    d. Your GitHub name, for credit.
    e. How often? Twice a night (default) / also twice in the day.
    f. What may tasks use on this computer? Each task on the list says
-      what it needs. Replies only (default) / also a scratch folder inside
-      the project folder / also reading public web pages / also tasks that
-      take several runs. This sets ALLOWS. Tell them nothing is ever
+      what it needs. Replies only (default) / also a scratch folder (made
+      fresh outside the project folder for one small coding job and
+      deleted after; a fresh copy of the model works there as an agent
+      and may run python3, so its edits and commands stay in that folder)
+      / also reading public web pages / also tasks that take several runs. This sets ALLOWS. Tell them nothing is ever
       installed without asking them first, while they watch.
 
 3. SHOW THEM THE EXACT SCHEDULED TASK

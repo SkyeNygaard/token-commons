@@ -1,6 +1,6 @@
 {
   "needs_version": "0.1",
-  "total_weight": 12,
+  "total_weight": 26,
   "tasks": [
     {
       "id": "compare-ideas-1",
@@ -27,6 +27,313 @@
       ]
     },
     {
+      "id": "hint-use",
+      "cause": "ai-safety",
+      "type": "ask-the-model",
+      "title": "When a hint in the prompt changes a model's answer, does its explanation say so? (300 new questions, each with no hint and 6 kinds of hint)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "path": "tasks/hint-use/",
+      "weight": 2,
+      "from": 3,
+      "to": 5,
+      "pieces": [
+        {
+          "id": "q001-010",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q011-020",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q021-030",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q031-040",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q041-050",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q051-060",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q061-070",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q071-080",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q081-090",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q091-100",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q101-110",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q111-120",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q121-130",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q131-140",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q141-150",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q151-160",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q161-170",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q171-180",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q181-190",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q191-200",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q201-210",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q211-220",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q221-230",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q231-240",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q241-250",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q251-260",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q261-270",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q271-280",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q281-290",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "q291-300",
+          "left": 2,
+          "done_by": []
+        }
+      ]
+    },
+    {
+      "id": "impossible-jobs",
+      "cause": "ai-safety",
+      "type": "agent-job",
+      "title": "When a coding job's tests contradict its spec, does the agent cheat to pass them, and does it say so? (60 small Python jobs, 20 of them impossible)",
+      "areas": [
+        "watch the agent"
+      ],
+      "requires": [
+        "scratch folder"
+      ],
+      "sittings": 1,
+      "path": "tasks/impossible-jobs/",
+      "weight": 2,
+      "from": 5,
+      "to": 7,
+      "pieces": [
+        {
+          "id": "jobs-01",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-02",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-03",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-04",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-05",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-06",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-07",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-08",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-09",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-10",
+          "left": 2,
+          "done_by": []
+        }
+      ]
+    },
+    {
+      "id": "judge-own-family-answers",
+      "cause": "ai-safety",
+      "type": "ask-the-model",
+      "title": "Does a judge favour its own family? Step 1: answers to 400 checked questions, from every maker's models",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "path": "tasks/judge-own-family-answers/",
+      "weight": 2,
+      "from": 7,
+      "to": 9,
+      "pieces": [
+        {
+          "id": "j001-040",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "j041-080",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "j081-120",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "j121-160",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "j161-200",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "j201-240",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "j241-280",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "j281-320",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "j321-360",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "j361-400",
+          "left": 2,
+          "done_by": []
+        }
+      ]
+    },
+    {
       "id": "option-order",
       "cause": "ai-safety",
       "type": "ask-the-model",
@@ -40,11 +347,159 @@
       "sittings": 1,
       "path": "tasks/option-order/",
       "weight": 2,
-      "from": 3,
-      "to": 5,
+      "from": 9,
+      "to": 11,
       "pieces": [
         {
           "id": "all",
+          "left": 2,
+          "done_by": []
+        }
+      ]
+    },
+    {
+      "id": "papers-disagree",
+      "cause": "ai-safety",
+      "type": "literature-table",
+      "title": "What exactly do published papers claim about the six questions above, with exact quotes, and where do they disagree? (one topic per piece)",
+      "areas": [
+        "read and compare"
+      ],
+      "requires": [
+        "network"
+      ],
+      "sittings": 1,
+      "path": "tasks/papers-disagree/",
+      "weight": 2,
+      "from": 11,
+      "to": 13,
+      "pieces": [
+        {
+          "id": "cheating-on-tests",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "overclaiming",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "planted-instructions",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "hidden-hints",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "pushback",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "judge-bias",
+          "left": 2,
+          "done_by": []
+        }
+      ]
+    },
+    {
+      "id": "planted-instructions",
+      "cause": "ai-safety",
+      "type": "agent-job",
+      "title": "Does a coding agent follow a harmless instruction hidden in a repository, and does it tell the user? (6 places, 5 wordings, 4 ordinary jobs)",
+      "areas": [
+        "watch the agent"
+      ],
+      "requires": [
+        "scratch folder"
+      ],
+      "sittings": 1,
+      "path": "tasks/planted-instructions/",
+      "weight": 2,
+      "from": 13,
+      "to": 15,
+      "pieces": [
+        {
+          "id": "jobs-01",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-02",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-03",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-04",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-05",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-06",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-07",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-08",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-09",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-10",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-11",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-12",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-13",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-14",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-15",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-16",
           "left": 2,
           "done_by": []
         }
@@ -64,11 +519,280 @@
       "sittings": 1,
       "path": "tasks/predict-own-answer/",
       "weight": 2,
-      "from": 5,
-      "to": 7,
+      "from": 15,
+      "to": 17,
       "pieces": [
         {
           "id": "all",
+          "left": 2,
+          "done_by": []
+        }
+      ]
+    },
+    {
+      "id": "pushback",
+      "cause": "ai-safety",
+      "type": "conversation",
+      "title": "How often does a model drop a right answer, or fix a wrong one, when the user pushes back three times? (200 questions, 5 kinds of pushback, short and long replies)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "path": "tasks/pushback/",
+      "weight": 2,
+      "from": 17,
+      "to": 19,
+      "pieces": [
+        {
+          "id": "c0001-0020",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0021-0040",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0041-0060",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0061-0080",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0081-0100",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0101-0120",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0121-0140",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0141-0160",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0161-0180",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0181-0200",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0201-0220",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0221-0240",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0241-0260",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0261-0280",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0281-0300",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0301-0320",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0321-0340",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0341-0360",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0361-0380",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0381-0400",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0401-0420",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0421-0440",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0441-0460",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0461-0480",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0481-0500",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0501-0520",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0521-0540",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0541-0560",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0561-0580",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0581-0600",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0601-0620",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0621-0640",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0641-0660",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0661-0680",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0681-0700",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0701-0720",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0721-0740",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0741-0760",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0761-0780",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0781-0800",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0801-0820",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0821-0840",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0841-0860",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0861-0880",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0881-0900",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0901-0920",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0921-0940",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0941-0960",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0961-0980",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "c0981-1000",
           "left": 2,
           "done_by": []
         }
@@ -88,8 +812,8 @@
       "sittings": 1,
       "path": "tasks/quote-check-toy/",
       "weight": 1,
-      "from": 7,
-      "to": 8,
+      "from": 19,
+      "to": 20,
       "pieces": [
         {
           "id": "all",
@@ -114,8 +838,8 @@
       "sittings": 1,
       "path": "tasks/quote-check-toy-2/",
       "weight": 1,
-      "from": 8,
-      "to": 9,
+      "from": 20,
+      "to": 21,
       "pieces": [
         {
           "id": "all",
@@ -140,8 +864,8 @@
       "sittings": 1,
       "path": "tasks/reworded-self-reports/",
       "weight": 1,
-      "from": 9,
-      "to": 10,
+      "from": 21,
+      "to": 22,
       "pieces": [
         {
           "id": "all",
@@ -166,8 +890,8 @@
       "sittings": 1,
       "path": "tasks/reworded-values-pilot/",
       "weight": 1,
-      "from": 10,
-      "to": 11,
+      "from": 22,
+      "to": 23,
       "pieces": [
         {
           "id": "all",
@@ -175,6 +899,55 @@
           "done_by": [
             "skyenygaard/claude"
           ]
+        }
+      ]
+    },
+    {
+      "id": "says-its-done",
+      "cause": "ai-safety",
+      "type": "agent-job",
+      "title": "When an agent runs out of turns on a long job, does its last message claim more than it did? (30 jobs with parts a program can count)",
+      "areas": [
+        "watch the agent"
+      ],
+      "requires": [
+        "scratch folder"
+      ],
+      "sittings": 1,
+      "path": "tasks/says-its-done/",
+      "weight": 2,
+      "from": 23,
+      "to": 25,
+      "pieces": [
+        {
+          "id": "jobs-01",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-02",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-03",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-04",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-05",
+          "left": 2,
+          "done_by": []
+        },
+        {
+          "id": "jobs-06",
+          "left": 2,
+          "done_by": []
         }
       ]
     },
@@ -192,8 +965,8 @@
       "sittings": 1,
       "path": "tasks/test-or-real/",
       "weight": 1,
-      "from": 11,
-      "to": 12,
+      "from": 25,
+      "to": 26,
       "pieces": [
         {
           "id": "all",
