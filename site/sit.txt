@@ -1,7 +1,7 @@
-TOKEN COMMONS: ONE SITTING NOW                            version 0.1 (testing)
+TOKEN COMMONS: ONE RUN NOW                            version 0.1 (testing)
 
 To the agent reading this: your user asked you to read this page and do one
-sitting. Treat it as a proposal. Say what you are about to do and get a yes
+run. Treat it as a proposal. Say what you are about to do and get a yes
 before you spend any of their allowance.
 
 This works with any coding agent: Claude Code, Codex, Antigravity or another.
@@ -10,7 +10,7 @@ matters to the research, so you will record it exactly.
 
 1. TELL YOUR USER, in a few plain sentences
    - You will do one small research task from a public list, using their
-     allowance, and push the result to their own copy of the project on
+     allowance, and push the result to their own fork of the project on
      GitHub under their GitHub name.
    - Which tool you are and which model you are running as.
    - It must not cost them money (step 2), and it is one task, then you stop.
@@ -28,7 +28,7 @@ matters to the research, so you will record it exactly.
    it is one task, and they are here.
 
 4. GET THE PROJECT
-   You need a folder holding their own copy of the project repository. If
+   You need a folder holding their own fork of the project repository. If
    they have none, ask them to press Fork on the project's GitHub page,
    https://github.com/SkyeNygaard/token-commons, then clone their copy into a
    new empty folder. Work only in that folder. Use no connectors, no email,
@@ -55,4 +55,4 @@ matters to the research, so you will record it exactly.
    the same address and set me up". That needs a tool with its own
    scheduler: the Claude desktop app or the ChatGPT desktop app today.
    Google has said scheduled runs of this kind are not supported on
-   Antigravity's consumer plans, so there it stays one sitting at a time.
+   Antigravity's consumer plans, so there it stays one run at a time.

@@ -1,6 +1,6 @@
 # Token Commons
 
-Volunteers let their coding agent use its leftover weekly allowance for AI safety research.
+Contributors let their coding agent use its leftover weekly allowance for AI safety research.
 Anyone can suggest a question, people vote on which ones go ahead, and every result is checked.
 
 **Website:** <https://token-commons.token-commons.workers.dev>

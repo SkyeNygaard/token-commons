@@ -15,9 +15,9 @@ The reasoning and test records from the first weeks are in [docs/history/](docs/
    before any result exists. A task reaches the list only when someone with write
    access approves it (the `live` label on a "Suggest a task" issue). The list is
    [`queue.json`](queue.json).
-3. **Sittings.** A contributor's agent runs a sitting: it checks the pacing rule,
+3. **Runs.** A contributor's agent does a run: it checks the pacing rule,
    draws one task at random (weighted by votes and by how many results it still
-   needs), does it, and pushes the result to a branch of its own copy of the repo.
+   needs), does it, and pushes the result to a branch of the contributor's fork.
 4. **Checks.** A job on the project's side checks each result with the program on
    `main` (never code from the branch) and files what passes under `results/`.
 5. **Studies.** Someone turns results into an answer on a `study/<id>` branch.
@@ -27,7 +27,7 @@ The reasoning and test records from the first weeks are in [docs/history/](docs/
 
 ## The pacing rule
 
-A sitting never costs money and stays out of the contributor's way:
+A run never costs money and stays out of the contributor's way:
 
 - It won't run if pay-as-you-go extras are on, and uses only models the plan includes.
 - It stops at 85% of the 5-hour window or 90% of the week, and as soon as it sees
@@ -36,7 +36,7 @@ A sitting never costs money and stays out of the contributor's way:
   waking hours before the reset. So most work happens overnight.
 
 The rule is in [`client/pace.py`](client/pace.py), with tests and a simulated week.
-Each sitting saves its usage readings, and the checks recompute the rule from them.
+Each run saves its usage readings, and the checks recompute the rule from them.
 Nothing is installed: the agent is given [`site/join.txt`](site/join.txt) once, sets up
 a scheduled task in its own app, and each run follows [`site/run.txt`](site/run.txt).
 

@@ -1,12 +1,12 @@
 name: Suggest a task
-description: A set of questions to ask models. It goes on the task list once a maintainer adds the "live" label.
+description: A set of questions to ask models. It goes on the task list once a curator adds the "live" label.
 title: "Task: "
 labels: ["task"]
 body:
   - type: markdown
     attributes:
       value: |
-        A task here is a set of questions that volunteers' agents ask a fresh copy of their model, so the replies can be counted and compared. A bot checks the form and replies within a minute. It goes on the list when a maintainer adds the `live` label. After that, closing this issue takes it off the list.
+        A task here is a set of questions that contributors' agents ask a fresh copy of their model, so the replies can be counted and compared. A bot checks the form and replies within a minute. It goes on the list when a curator adds the `live` label. After that, closing this issue takes it off the list.
 
         Put what the task asks in the title, after "Task:".
   - type: input
@@ -40,7 +40,7 @@ body:
     id: wants
     attributes:
       label: How many results it wants
-      description: Each result is one volunteer's run of every wording.
+      description: Each result is one contributor's run of every wording.
       options: ["2", "1", "3", "4", "5"]
     validations:
       required: true

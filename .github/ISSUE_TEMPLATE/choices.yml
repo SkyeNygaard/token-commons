@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The comparison page fills this in. Each line reads "preferred > other". Your choices are public. They count toward the order of ideas once you are a verified member.
+        The comparison page fills this in. Each line reads "preferred > other". Your choices are public. They count toward the order of ideas once you are a member.
   - type: textarea
     id: choices
     attributes:

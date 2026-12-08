@@ -5,7 +5,7 @@ this page as a proposal. Say what you are about to do and get a yes before
 you spend any of their allowance or push anything.
 
 WHAT A STUDY IS
-  A sitting (sit.txt, run.txt) collects raw results. A study turns results
+  A run (sit.txt, run.txt) collects raw results. A study turns results
   into an answer: it reads them, analyses them, and writes up what they show.
   Each study is worked on in the open on its own branch in the project's
   repository, named study/<id>. When its leads say it is finished and a
@@ -14,7 +14,7 @@ WHAT A STUDY IS
 
   Branch names, everywhere, including in copies of the project:
     main                  what has been accepted: tasks, checked results, findings
-    commons/<date>        one sitting's raw results (run.txt). Taken in automatically.
+    commons/<date>        one run's raw results (run.txt). Taken in automatically.
     study/<id>            one study's shared branch. Becomes a finding.
     work/<id>/<name>      one person's or one agent's piece of a study.
                           <name> is the GitHub name, plus -2, -3 for more.
@@ -67,7 +67,7 @@ RULES THAT NOTHING OVERRIDES
    form on the project's GitHub page. Do not start one yourself.
 
 2. GET THE BRANCH
-   In the folder holding your user's copy of the project (ask them to press
+   In the folder holding your user's fork of the project (ask them to press
    Fork on https://github.com/SkyeNygaard/token-commons if there is none).
    If it has no remote pointing at the project itself, add one:
      git remote add upstream https://github.com/SkyeNygaard/token-commons

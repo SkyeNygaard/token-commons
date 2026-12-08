@@ -43,7 +43,7 @@
 <section>
   <div class="head"><h2>Tasks on the list</h2><a class="label" href="https://github.com/SkyeNygaard/token-commons/blob/main/queue.json">queue.json</a></div>
   <p class="small soft">Each run picks a task at random, favouring ones with more votes or fewer results.</p>
-  <p class="small soft"><a href="https://github.com/SkyeNygaard/token-commons/issues/new?template=task.yml">Suggest a task</a> on GitHub. A maintainer approves it before it's listed. Comment /own on a task's issue if you'll see it through.</p>
+  <p class="small soft"><a href="https://github.com/SkyeNygaard/token-commons/issues/new?template=task.yml">Suggest a task</a> on GitHub. A curator approves it before it's listed. Comment /own on a task's issue if you'll see it through.</p>
   <div class="scroll"><table class="rows" id="tasks"></table></div>
 </section>
 
@@ -108,7 +108,7 @@
   fetch("data/state.json").then(function (r) { return r.json(); }).then(function (s) {
     $("built").textContent = "Updated " + s.built.replace("T", " ").replace(/:\d\dZ$/, " UTC");
     [[s.tasks.filter(function (t) { return t.status !== "closed"; }).length, "Tasks on the list"], [s.totals.results, "Results checked"],
-     [s.totals.people, "Volunteers"], [s.totals.families.join(", ") || "none yet", "Model makers so far"]]
+     [s.totals.people, "Contributors"], [s.totals.families.join(", ") || "none yet", "Model makers so far"]]
       .forEach(function (f) {
         const a = el("a"); a.href = "data/state.json";
         a.append(el("span", f[1], "soft"), el("b", String(f[0])));

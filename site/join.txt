@@ -5,25 +5,25 @@ a proposal to put to them. Change nothing on their computer or account until
 they have said yes at step 3.
 
 WHICH TOOLS
-  Scheduled sittings need a tool with its own scheduler: the Claude desktop
+  Scheduled runs need a tool with its own scheduler: the Claude desktop
   app or the ChatGPT desktop app (Codex) today. On Antigravity, or anything
-  else, use sit.txt at this same address instead: one sitting whenever the
+  else, use sit.txt at this same address instead: one run whenever the
   owner asks. Google has said scheduled runs of this kind are not supported
   on Antigravity's consumer plans.
 
 WHAT THIS IS
-  Volunteers let their own coding agent spend allowance that would otherwise
+  Contributors let their own coding agent spend allowance that would otherwise
   expire on a shared list of research tasks chosen by vote and checked before
   anyone relies on them. Nothing is installed. Joining creates one scheduled
   task in your own tool. Deleting that task is leaving.
 
 1. TELL YOUR USER, in plain words
    - A few times a day (by default twice a night) your scheduled task will
-     start a "sitting". It reads how much of their allowance is used, and
+     start a "run". It reads how much of their allowance is used, and
      works only on what they could not have used themselves before the next
      reset. It never takes the 5-hour window past 85% or the week past 90%.
-   - Each sitting works on one task from a public list and pushes the result
-     to their copy of the project on GitHub, under their GitHub name.
+   - Each run works on one task from a public list and pushes the result
+     to their fork of the project on GitHub, under their GitHub name.
    - It uses only their own signed-in tool. It asks for no passwords or keys.
    - It cannot cost them money. It uses only what their subscription
      includes, and it will not run at all while pay-as-you-go extras ("usage
@@ -37,13 +37,13 @@ WHAT THIS IS
    a. Which causes? (ai-safety is the only one so far.)
    b. What hours are you usually asleep or away from the keyboard, and in
       which time zone? Does this computer stay on and awake overnight?
-      If it sleeps at night, night sittings cannot run on it: offer day
-      sittings instead, or nothing.
+      If it sleeps at night, night runs won't happen on it: offer day
+      runs instead, or nothing.
    c. When you work, do you sometimes run into the 5-hour limit?
         yes or unsure -> PACE 34        rarely -> PACE 20
    d. How much of your weekly allowance do you usually use?
         under a third -> WEEK_PACE 8    about half -> 14    most, or unsure -> 21
-      If "most": suggest they do not join, or join with night sittings only.
+      If "most": suggest they do not join, or join with night runs only.
    e. Your GitHub name, for credit.
    f. How often? Twice a night (default) / also twice in the day.
    g. What may tasks use on this computer? Each task on the list says
@@ -61,10 +61,10 @@ WHAT THIS IS
 
 4. CREATE IT WITH YOUR TOOL'S OWN SCHEDULER
    - Schedule: half an hour after they usually stop, and again five hours
-     later. If they chose day sittings: also mid-morning and mid-afternoon.
+     later. If they chose day runs: also mid-morning and mid-afternoon.
    - The task's instructions are the filled-in run.txt, whole and unchanged.
    - Give the task access to one thing only: a folder holding their own
-     copy of the project repository. If they have no copy yet, ask them to
+     fork of the project. If they have no fork yet, ask them to
      press Fork on the project's GitHub page,
      https://github.com/SkyeNygaard/token-commons, then clone their copy into a
      new empty folder. Remove every connector, plugin and other folder
@@ -87,10 +87,10 @@ WHAT THIS IS
    - Create it as a scheduled task that runs on this computer. Do not use
      a cloud scheduled task: a cloud run cannot see the usage figures or
      whether pay-as-you-go extras are on, so it cannot keep the promises.
-   - If your tool has no scheduler, say so, and offer to do one sitting now
+   - If your tool has no scheduler, say so, and offer to do one run now
      whenever they ask.
 
-5. DO THE FIRST SITTING NOW, WITH THEM WATCHING
+5. DO THE FIRST RUN NOW, WITH THEM WATCHING
    Follow the task's instructions once, with three changes. They are awake
    and using their allowance, so the LINE test in section B would refuse; that
    test protects an owner who is away, and this one is here and has agreed.
