@@ -606,6 +606,16 @@ def contributions(folder):
     return rows
 
 
+def results_from(study, root=ROOT):
+    """Everyone whose taken-in results are on the study's tasks, in the order their first one came in.
+    A finding names them in its credits and citation, after the people who wrote it."""
+    index = load(root / "results" / "index.json") if (root / "results" / "index.json").exists() else []
+    rows = sorted((r["accepted"], r["result"].split("/")) for r in index
+                  if isinstance(r.get("result"), str) and r["result"].count("/") == 1 and isinstance(r.get("accepted"), str))
+    return list(dict.fromkeys(folder.rsplit("-", 3)[0] for _, (task, folder) in rows
+                              if task in study.get("tasks", []) and not folder.rsplit("-", 3)[0].endswith("[bot]")))
+
+
 def publish(root=ROOT, look_up=None):
     """Turn every study on main with status "review" into a finding (or a retraction).
 
@@ -618,9 +628,10 @@ def publish(root=ROOT, look_up=None):
             continue
         pr, names = look_up(study["id"]) if look_up else (None, [])
         listed = [p["github"] for p in study.get("people", [])]
-        credits = list(dict.fromkeys(study["leads"] + listed + [n for n in names if not n.endswith("[bot]")]))
+        ran = results_from(study, root)
+        credits = list(dict.fromkeys(study["leads"] + listed + [n for n in names if not n.endswith("[bot]")] + ran))
         study.update(status="retracted" if study.get("retracted") else "finding", published=today(), pr=pr,
-                     credits=credits, preregistered=preregistered(study, root))
+                     credits=credits, results_from=ran, preregistered=preregistered(study, root))
         study["history"] = study.get("history", []) + [
             {"version": study["version"], "status": study["status"], "published": study["published"], "pr": pr}]
         dump(path, study)
@@ -694,7 +705,7 @@ def build_site(root=ROOT, in_progress=None):
                  "data": sum(1 for f in (p.parent / "data").rglob("*") if f.is_file())}
         findings.append({"trail": trail} | {k: study.get(k) for k in (
             "id", "title", "question", "status", "version", "practice", "published", "pr", "credits",
-            "tasks", "idea", "plan", "preregistered", "retracted")} | {
+            "tasks", "idea", "plan", "preregistered", "retracted", "results_from")} | {
             "people": study.get("people", []), "cite": cite(study, root),
             "contributions": contributions(p.parent), "answer": render(parts.get("Answer", "")),
             "html": render((p.parent / "finding.md").read_text())})
@@ -1207,15 +1218,21 @@ def self_check():
         assert any("draft" in p for p in check_change(repo, "main", "HEAD", root)[1])     # not back into a study branch
         g("switch", "-q", "main")
         g("merge", "-q", "--no-ff", "work/pilot-check/bo", "-m", "finding")
+        on_task = load(repo / "studies" / "pilot-check" / "study.json")["tasks"][0]
+        dump(repo / "results" / "index.json", [                                            # contributors whose runs it used
+            {"result": f"{on_task}/cy-2026-01-02", "accepted": "2026-01-02T00:00:00Z"},
+            {"result": f"{on_task}/Ada-2026-01-01", "accepted": "2026-01-01T00:00:00Z"},
+            {"result": "some-other-task/dee-2026-01-01", "accepted": "2026-01-01T00:00:00Z"}])
         tags = publish(repo)
         published = load(repo / "studies" / "pilot-check" / "study.json")
+        assert published["results_from"] == ["Ada", "cy"], published["results_from"]
         assert tags == ["finding/pilot-check/v1"] and published["status"] == "finding", (tags, published)
-        assert published["credits"] == ["Ada"] and published["history"][0]["version"] == 1
+        assert published["credits"] == ["Ada", "cy"] and published["history"][0]["version"] == 1
         assert published["preregistered"] is None or isinstance(published["preregistered"], bool)
         assert publish(repo) == []                                                        # only once
         cff = (repo / "studies" / "pilot-check" / "CITATION.cff").read_text()
-        assert "cff-version: 1.2.0" in cff and 'alias: "Ada"' in cff and "finding/pilot-check/v1" in cff
-        assert cite(published, repo).startswith("Ada (20") and "version 1." in cite(published, repo)
+        assert "cff-version: 1.2.0" in cff and 'alias: "Ada"' in cff and 'alias: "cy"' in cff and "finding/pilot-check/v1" in cff
+        assert cite(published, repo).startswith("Ada and cy (20") and "version 1." in cite(published, repo)
         left_behind = dict(published, status="review")                                    # the branch after the merge
         assert published_already(left_behind, repo) and not published_already(dict(left_behind, version=2), repo)
         site = load(repo / "site" / "data" / "findings.json")
