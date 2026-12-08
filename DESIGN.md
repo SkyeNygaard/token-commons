@@ -61,8 +61,8 @@ kept in [`choices.jsonl`](choices.jsonl) but don't count.
 
 - **Website and backend:** one Cloudflare Worker on a free account
   ([`wrangler.jsonc`](wrangler.jsonc)). `site/` is plain files; `/api/` is
-  [`backend/worker.js`](backend/worker.js) (runs in progress, picks, notes from
-  readers, GitHub sign-in). Every change to `site/` or `backend/` on `main` deploys it.
+  [`backend/worker.js`](backend/worker.js) (runs in progress, picks,
+  GitHub sign-in). Every change to `site/` or `backend/` on `main` deploys it.
 - **Jobs:** GitHub Actions in [`.github/workflows/`](.github/workflows/), inside
   GitHub's free allowance. The main ones: Checks (every push), Take in a result,
   Ideas (ranking, labels), Tasks (issues to the task list), Studies (branches,

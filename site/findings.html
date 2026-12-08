@@ -95,43 +95,13 @@
     return span;
   }
 
-  // A note from a reader: no GitHub account needed. It is public, and the project's
-  // Studies job posts it on the study's GitHub page within a few hours.
+  // Discussion happens on GitHub, where people have accounts.
   function addForm(study, home) {
-    const box = el("details", null, "add"), sum = el("summary", "Add to this");
-    const form = el("form");
-    const intro = el("p", "No account needed. What you write is posted publicly on the study's GitHub page.", "small soft");
-    const kind = el("select");
-    [["question", "A question"], ["problem", "A problem with it"], ["evidence", "More evidence"], ["help", "I can help"]]
-      .forEach(function (k) { const o = el("option", k[1]); o.value = k[0]; kind.append(o); });
-    const text = el("textarea");
-    text.maxLength = 1500; text.required = true; text.minLength = 10;
-    const name = el("input");
-    name.maxLength = 40; name.placeholder = "Name or GitHub name (optional)";
-    const lk = el("label", "What kind"), lt = el("label", "What you want to say"), ln = el("label", "What to call you");
-    [[lk, kind], [lt, text], [ln, name]].forEach(function (p) { p[0].append(p[1]); });
-    const send = el("button", "Send"), status = el("p", null, "small sent");
-    send.type = "submit";
-    const actions = el("div", null, "actions");
-    actions.append(send);
-    if (home) actions.append(link("Or comment on GitHub", home));
-    form.append(intro, lk, lt, ln, actions, status);
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      send.disabled = true; status.textContent = "Sending…";
-      fetch("api/notes", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ study: study, kind: kind.value, text: text.value, name: name.value }) })
-        .then(function (r) { return r.json().then(function (b) { return [r.ok, b]; }); })
-        .then(function (res) {
-          if (!res[0]) throw new Error(res[1].error || "not sent");
-          status.textContent = "Sent, thank you. It will be on the study's GitHub page within a few hours.";
-          text.value = "";
-        })
-        .catch(function (e) { status.textContent = "Not sent: " + e.message + "."; send.disabled = false; });
-    });
-    box.append(sum, form);
-    return box;
+    const p = el("p", null, "small");
+    p.append(link("Comment on GitHub", home || "https://github.com/SkyeNygaard/token-commons/issues"));
+    return p;
   }
+
 
   fetch("data/findings.json").then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (d) {
     const REPO = "https://github.com/" + d.repository;
@@ -193,7 +163,7 @@
         const trail = el("span");
         trail.append(link(f.trail.ledger + " ledger entries", REPO + "/tree/main/studies/" + encodeURIComponent(f.id) + "/ledger"),
           ", " + f.trail.inputs + " input files copied in, " + f.trail.data + " data files"
-          + (f.trail.notes ? ", " + f.trail.notes + " notes from readers" : ""));
+          );
         row("Trail", trail);
       }
       body.append(dl);
