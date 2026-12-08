@@ -2,8 +2,10 @@
 // and picks sent from the Ideas page.
 //
 //   POST /api/started  {"task", "handle", "family", "model"}  -> {"id"}
-//   POST /api/done     {"id"}                                 -> {"ok": true}
+//   POST /api/done     {"id", "outcome"?: "sent" | "stopped"}  -> {"ok": true}
 //   GET  /api/running                                         -> {"running": [...], "today": n}
+//   GET  /api/runs                                            -> the run tracker: running now, the
+//                                                                last week's runs, runs per day
 //   POST /api/picks    {"key", "picks": ["s05 > s12", ...]}  -> {"saved": n, "code"}
 //                      a pick can also be "+s05" (a vote for one idea) or "-s05" (vote taken back)
 //   GET  /api/picks?after=N                                   -> {"sent": [...], "more": bool}
@@ -92,15 +94,36 @@ async function started(request, env) {
     "INSERT INTO sittings (id, task, handle, family, model, started) VALUES (?, ?, ?, ?, ?, ?)"
   ).bind(id, b.task, b.handle, family, b.model, minutes()).run();
   runningCache.at = 0;
+  runsCache.at = 0;
   return json({ id });
+}
+
+// How a run ended, as the agent says: "sent" (a result was pushed) or
+// "stopped" (it stopped before sending one). Older agents send no outcome.
+const OUTCOMES = new Set(["sent", "stopped"]);
+
+// The outcome column came after the table; adding it on first use means the
+// live database needs no separate step after a deploy.
+async function withOutcome(env, work) {
+  try {
+    return await work();
+  } catch (e) {
+    if (!/no such column: outcome|has no column named outcome/i.test(String(e && e.message))) throw e;
+    try { await env.DB.prepare("ALTER TABLE sittings ADD COLUMN outcome TEXT").run(); }
+    catch (again) { if (!/duplicate column/i.test(String(again && again.message))) throw again; }
+    return await work();
+  }
 }
 
 async function done(request, env) {
   const b = await readBody(request);
   if (!b || typeof b.id !== "string" || !ID.test(b.id)) return json({ error: "bad id" }, 400);
-  await env.DB.prepare("UPDATE sittings SET ended = ? WHERE id = ? AND ended IS NULL")
-    .bind(minutes(), b.id).run();
+  if (b.outcome != null && !OUTCOMES.has(b.outcome)) return json({ error: "outcome must be sent or stopped" }, 400);
+  await withOutcome(env, () =>
+    env.DB.prepare("UPDATE sittings SET ended = ?, outcome = ? WHERE id = ? AND ended IS NULL")
+      .bind(minutes(), b.outcome || null, b.id).run());
   runningCache.at = 0;
+  runsCache.at = 0;
   return json({ ok: true });
 }
 
@@ -217,6 +240,55 @@ async function running(env) {
   return json(body, 200, 10);
 }
 
+// The run tracker (runs.html). Four small reads, kept for 30 seconds in each
+// copy of the program. Runs older than a week only survive as daily counts
+// (see fold), so the list covers a week and the chart covers 30 days.
+let runsCache = { at: 0, body: null };
+const CHART_DAYS = 30;
+const day = (m) => new Date(m * 60000).toISOString().slice(0, 10);
+
+async function runs(env) {
+  if (runsCache.body && Date.now() - runsCache.at < 30000) return json(runsCache.body, 200, 30);
+  const now = minutes();
+  const from = now - (now % 1440) - (CHART_DAYS - 1) * 1440;
+  const [recent, perDay, older, kept] = await withOutcome(env, () => env.DB.batch([
+    env.DB.prepare(
+      "SELECT task, handle, family, model, started, ended, outcome FROM sittings ORDER BY started DESC LIMIT 200"),
+    env.DB.prepare(
+      "SELECT date(started * 60, 'unixepoch') AS day, COUNT(*) AS n FROM sittings WHERE started >= ? GROUP BY 1"
+    ).bind(from),
+    env.DB.prepare("SELECT day, SUM(n) AS n FROM daily GROUP BY 1"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM sittings"),
+  ]));
+  const counts = {};
+  let total = (kept.results[0] || {}).n || 0;
+  for (const r of older.results) {
+    total += r.n;
+    counts[r.day] = (counts[r.day] || 0) + r.n;
+  }
+  for (const r of perDay.results) counts[r.day] = (counts[r.day] || 0) + r.n;
+  const days = [];
+  for (let m = from; m <= now; m += 1440) days.push({ day: day(m), n: counts[day(m)] || 0 });
+  const list = recent.results.map((r) => ({
+    task: r.task, handle: r.handle, family: FAMILY_NAMES[r.family], model: r.model,
+    started: new Date(r.started * 60000).toISOString().slice(0, 16) + "Z",
+    minutes: (r.ended == null ? now : r.ended) - r.started,
+    // running, sent, stopped, ended (no outcome given) or silent (never said done)
+    state: r.ended != null ? r.outcome || "ended" : now - r.started < RUNNING_FOR ? "running" : "silent",
+  }));
+  const body = {
+    at: new Date(now * 60000).toISOString().slice(0, 16) + "Z",
+    running: list.filter((r) => r.state === "running").length,
+    today: days[days.length - 1].n,
+    week: days.slice(-7).reduce((a, d) => a + d.n, 0),
+    total,
+    runs: list,
+    days,
+  };
+  runsCache = { at: Date.now(), body };
+  return json(body, 200, 30);
+}
+
 // Notes: readers used to add these from the website without an account. That form
 // is gone; this only lets the Studies job collect any that are left.
 let notesTable = false;
@@ -278,16 +350,20 @@ export default {
       if (pathname === "/api/started" && request.method === "POST") return await started(request, env);
       if (pathname === "/api/done" && request.method === "POST") return await done(request, env);
       if (pathname === "/api/running" && request.method === "GET") return await running(env);
+      if (pathname === "/api/runs" && request.method === "GET") return await runs(env);
       if (pathname === "/api/picks" && request.method === "POST") return await sendPicks(request, env);
       if (pathname === "/api/picks" && request.method === "GET") return await listPicks(request, env);
       if (pathname === "/api/notes" && request.method === "GET") return await listNotes(request, env);
       if (pathname.startsWith("/api/lease") && request.method === "POST") {
         runningCache.at = 0;        // a task lease starts or ends a run too
+        runsCache.at = 0;
         if (pathname === "/api/lease") return await takeLease(request, env, json, readBody);
-        if (pathname === "/api/lease/end") return await endLease(request, env, json, readBody);
+        if (pathname === "/api/lease/end") return await endLease(request, env, json, readBody, (id, outcome) =>
+          withOutcome(env, () => env.DB.prepare("UPDATE sittings SET ended = ?, outcome = ? WHERE id = ? AND ended IS NULL")
+            .bind(minutes(), outcome, id).run()));
       }
       if (pathname === "/api/leases" && request.method === "GET") return await listLeases(request, env, json);
-      const allowed = { "/api/started": "POST", "/api/done": "POST", "/api/running": "GET",
+      const allowed = { "/api/started": "POST", "/api/done": "POST", "/api/running": "GET", "/api/runs": "GET",
                         "/api/picks": "GET, POST", "/api/notes": "GET",
                         "/api/lease": "POST", "/api/lease/end": "POST", "/api/leases": "GET" }[pathname];
       if (allowed) {

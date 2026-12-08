@@ -227,17 +227,17 @@ export async function takeLease(request, env, json, readBody) {
   return json(out);
 }
 
-export async function endLease(request, env, json, readBody) {
+// endRun(run id, "sent" | "stopped") marks the run shown on the website as over.
+export async function endLease(request, env, json, readBody, endRun) {
   const b = await readBody(request);
   if (!b || typeof b.id !== "string" || !ID.test(b.id)) return json({ error: "bad lease id" }, 400);
   if (!["sent", "dropped"].includes(b.outcome)) return json({ error: 'outcome must be "sent" or "dropped"' }, 400);
   const now = minutes();
   const row = await withTable(env, () => env.DB.prepare("SELECT run FROM leases WHERE id = ? AND ended IS NULL").bind(b.id).first());
   if (!row) return json({ ok: true });      // already ended, or never was: nothing to do
-  const writes = [env.DB.prepare("UPDATE leases SET ended = ?, outcome = ? WHERE id = ? AND ended IS NULL")
-    .bind(now, b.outcome, b.id)];
-  if (row.run) writes.push(env.DB.prepare("UPDATE sittings SET ended = ? WHERE id = ? AND ended IS NULL").bind(now, row.run));
-  await env.DB.batch(writes);
+  await env.DB.prepare("UPDATE leases SET ended = ?, outcome = ? WHERE id = ? AND ended IS NULL")
+    .bind(now, b.outcome, b.id).run();
+  if (row.run) await endRun(row.run, b.outcome === "sent" ? "sent" : "stopped");
   listCache.at = 0;
   return json({ ok: true });
 }

@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS sittings (
   family  TEXT NOT NULL,         -- c, g, m (Gemini) or o
   model   TEXT NOT NULL,
   started INTEGER NOT NULL,      -- minutes since 1970, UTC
-  ended   INTEGER                -- null while running
+  ended   INTEGER,               -- null while running
+  outcome TEXT                   -- sent, stopped, or null (not said); worker.js adds it if missing
 );
 CREATE INDEX IF NOT EXISTS sittings_started ON sittings (started);
 

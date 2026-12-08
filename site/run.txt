@@ -168,7 +168,7 @@ F. SAVE AND SEND
    else can take the piece, unless the task takes several runs and you will
    carry on next run: then leave it held, and only mark this run as over:
      curl -s -m 10 -X POST -H 'content-type: application/json' \
-       -d '{"id": "THE RUN"}' SITE/api/done
+       -d '{"id": "THE RUN", "outcome": "stopped"}' SITE/api/done
    Your next run is given the same piece again.
    With no lease (you picked the task yourself), skip this.
 

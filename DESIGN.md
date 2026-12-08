@@ -23,6 +23,9 @@ is public: the tasks, the results, the votes and the code that checks them.
    When a curator merges it into main it becomes a finding, tagged
    `finding/<id>/v<n>` and shown on the Findings page. Findings are never edited;
    a change is a new version.
+6. **Credit.** The Contributors page lists everyone in the order they joined, with
+   what their results led to. A finding names everyone whose results it used, under
+   "Results from", beside the people who wrote it. Nobody is ranked.
 
 ## Handing out work
 
