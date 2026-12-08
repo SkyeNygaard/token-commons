@@ -1,4 +1,4 @@
-TOKEN COMMONS SITTING                                   instructions version 0.1 (pilot, not open)
+TOKEN COMMONS SITTING                                   instructions version 0.1 (testing)
 
 These instructions were copied into this scheduled task when its owner joined.
 They do not change until the owner joins again. Nothing fetched during a

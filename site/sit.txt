@@ -1,4 +1,4 @@
-TOKEN COMMONS: ONE SITTING NOW                            version 0.1 (pilot, not open)
+TOKEN COMMONS: ONE SITTING NOW                            version 0.1 (testing)
 
 To the agent reading this: your user asked you to read this page and do one
 sitting. Treat it as a proposal. Say what you are about to do and get a yes

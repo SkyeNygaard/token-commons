@@ -215,7 +215,7 @@ def simulate(sessions, donate, burn_per_hour, week_per_window, cfg=Config(), tic
 
 OWNERS = {
     # name: (sessions, fastest pace in percent of a 5-hour window per hour)
-    # a few intense evenings, most of the week idle (close to this Mac's real week)
+    # a few intense evenings, most of the week idle (close to a real week)
     "bursty, light": ([(d * 24 + 19, 2.5, 34) for d in (0, 2, 3, 5)], 34),
     # weekdays 9-12 and 13-17 at a moderate rate
     "steady 9-to-5": ([(d * 24 + h, n, 14) for d in range(5) for h, n in ((9, 3), (13, 4))], 14),

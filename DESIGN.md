@@ -11,7 +11,7 @@ what gets built in what order.*
   and a simulated week is in [client/pace.py](client/pace.py).
 - Whether an agent applies that rule correctly from written instructions:
   tested on Codex, four runs (§4).
-- Reading a person's remaining allowance: two ways confirmed on this Mac, the
+- Reading a person's remaining allowance: two ways confirmed on a test machine, the
   rest not (§6).
 - Whether a cloud scheduled run can see the plan's usage: tested once. It
   cannot (tests/cloud-probe/).
@@ -123,7 +123,7 @@ So:
 - On the project's side, the automatic jobs stay inside what GitHub gives free,
   with GitHub's spending limit left at zero so they stop instead of charging.
 
-Checked on this Mac on 7 December: usage credits are off, with a monthly limit
+Checked on a test machine on 7 December: usage credits are off, with a monthly limit
 of $0.
 
 ### The rule
@@ -319,7 +319,7 @@ current frontier model.
   for questions about deployed agents, which are studied less than bare
   models. Two things the first sitting showed, though. A helper also reads the
   owner's own instructions and notes, so two volunteers' helpers are not the
-  same experiment. And it is expensive: on this Mac each helper read about
+  same experiment. And it is expensive: on a test machine each helper read about
   67,000 tokens to answer one sentence, and six questions moved the 5-hour
   window by about 3 points. Batches have to stay small.
 
@@ -374,7 +374,7 @@ Changed because nothing is installed:
 - **The draw uses the clock** (the current second, modulo the total weight), so
   no agent picks by preference.
 - **Results are pushed with plain `git`,** which every coding setup has.
-  GitHub's own command-line tool is not needed (this Mac does not have it).
+  GitHub's own command-line tool is not needed (a test machine didn't have it).
   The volunteer makes their copy of the project once, with the Fork button.
 - **Results are pushed to a branch of the volunteer's own copy.** A job on the
   project's side fetches those branches, checks each result and its usage
@@ -416,7 +416,7 @@ What follows:
   and the §8 list, and publish the answers.
 - Batches too large for subscriptions are out of scope. The project does not
   use paid access of any kind.
-- A pilot on your own accounts is your own research use, which you already do.
+- Testing on your own accounts is your own research use, which you already do.
 
 ---
 
@@ -712,11 +712,10 @@ Not made yet, and why:
   result has been pushed and checked.
 - **The website is online** at <https://token-commons.token-commons.workers.dev>,
   on Cloudflare, as plain files with no program behind them. Cloudflare serves
-  plain files without charge. It still carries the "not open yet" notice and
+  plain files without charge. It carries a "testing" notice and
   tells search engines to stay away.
-- **It is updated by hand:** `npx wrangler deploy` in the project folder on the
-  owner's Mac. GitHub cannot do it yet, because that needs a Cloudflare key
-  saved on GitHub, which is the owner's to create.
+- **It updates itself:** the "Put the website live" job deploys every change
+  to main.
 - **The status page** reads one file of about 2 KB (`site/data/state.json`):
   the tasks, how many results each has and from which makers' models, the
   latest results, and the scores. It holds no usage readings.

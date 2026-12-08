@@ -5,7 +5,7 @@ Anyone can suggest a question, people vote on which ones go ahead, and every res
 
 **Website:** <https://token-commons.token-commons.workers.dev>
 
-Not open yet. One person is testing it on their own accounts.
+Still being tested.
 
 ## Taking part
 
