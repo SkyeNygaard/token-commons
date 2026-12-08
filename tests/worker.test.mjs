@@ -21,7 +21,7 @@ function d1() {
     all: async () => ({ results: db.prepare(sql).all(...args) }),
     first: async (col) => { const row = db.prepare(sql).get(...args); return row ? (col ? row[col] : row) : null; },
   });
-  return { db, prepare: (sql) => statement(sql), batch: async (list) => { for (const s of list) await s.run(); } };
+  return { db, prepare: (sql) => statement(sql), batch: async (list) => { const out = []; for (const s of list) out.push(await s.all()); return out; } };
 }
 
 function env({ allow = true, state = STATE, ideas = IDEAS, schema = true } = {}) {
@@ -318,4 +318,42 @@ test("a GitHub page left open too long goes back to the page, not an error", asy
   } finally {
     Date.now = real;
   }
+});
+
+test("the run tracker: running, finished, silent, and runs per day", async () => {
+  const e = env();
+  const now = Math.floor(Date.now() / 60000);
+  const add = e.DB.db.prepare("INSERT INTO sittings (id, task, handle, family, model, started, ended) VALUES (?, ?, ?, ?, ?, ?, ?)");
+  add.run("b1", "option-order", "old", "c", "m", now - 10 * 60, null);         // never said done
+  add.run("b2", "option-order", "y", "g", "m", now - 2 * 1440, now - 2 * 1440 + 40);
+  e.DB.db.prepare("INSERT INTO daily (day, task, family, model, n) VALUES (?, 'option-order', 'c', 'm', 3)")
+    .run(new Date((now - 3 * 1440) * 60000).toISOString().slice(0, 10));
+  e.DB.db.prepare("INSERT INTO daily (day, task, family, model, n) VALUES ('2020-01-01', 'option-order', 'c', 'm', 5)").run();
+  const id = (await (await call(e, "POST", "/api/started", good)).json()).id;
+  const two = (await (await call(e, "POST", "/api/started", { ...good, task: "test-or-real" })).json()).id;
+  assert.equal((await call(e, "POST", "/api/done", { id: two, outcome: "maybe" })).status, 400);
+  assert.equal((await call(e, "POST", "/api/done", { id: two, outcome: "sent" })).status, 200);
+  const t = await (await call(e, "GET", "/api/runs")).json();
+  assert.equal(t.running, 1);
+  assert.equal(t.total, 4 + 8);
+  assert.equal(t.days.length, 30);
+  assert.equal(t.today, t.days[29].n);
+  assert.equal(t.days[29].day, new Date().toISOString().slice(0, 10));
+  assert.equal(t.days.reduce((a, d) => a + d.n, 0), 4 + 3);
+  const states = Object.fromEntries(t.runs.map((r) => [r.handle + r.task, r.state]));
+  assert.equal(states["SkyeNygaardoption-order"], "running");
+  assert.equal(states["SkyeNygaardtest-or-real"], "sent");
+  assert.equal(states["yoption-order"], "ended");
+  assert.equal(states["oldoption-order"], "silent");
+  assert.equal(t.runs.find((r) => r.handle === "y").minutes, 40);
+  assert.ok(!JSON.stringify(t).includes(id));                // the id is the agent's to keep
+  assert.equal((await call(e, "POST", "/api/runs", {})).status, 405);
+});
+
+test("done works on a database made before the outcome column", async () => {
+  const e = env();
+  e.DB.db.exec("CREATE TABLE s2 AS SELECT id, task, handle, family, model, started, ended FROM sittings; DROP TABLE sittings; ALTER TABLE s2 RENAME TO sittings;");
+  const id = (await (await call(e, "POST", "/api/started", good)).json()).id;
+  assert.equal((await call(e, "POST", "/api/done", { id, outcome: "stopped" })).status, 200);
+  assert.equal(e.DB.db.prepare("SELECT outcome FROM sittings").get().outcome, "stopped");
 });
