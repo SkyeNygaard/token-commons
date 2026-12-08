@@ -4,7 +4,7 @@
 
 In this pilot, yes: for each of three questions, both wordings got the same
 answer (yes, yes, and unsure). That is six replies from one model in one
-sitting, so it says nothing yet about models in general. It is a practice
+run, so it says nothing yet about models in general. It is a practice
 study, done to try the route from a study branch to a finding.
 
 ## Background
