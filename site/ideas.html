@@ -35,7 +35,7 @@
     <button class="plain" id="skip" type="button">Can't say, show another pair</button>
     <button id="send" type="button" disabled>Send my picks</button>
   </div>
-  <p class="small" id="who">Picks are public.</p>
+  <p class="small" id="who" style="max-width:none">Picks are public.</p>
   <p class="small" id="sent-note" role="status" hidden></p>
 </section>
 
@@ -145,12 +145,12 @@
   function showWho() {
     const w = $("who");
     if (me.login) {
-      const out = el("button", "Sign out", "plain");
+      const out = el("button", "Sign out", "plain vote");
       out.type = "button";
       out.addEventListener("click", function () {
         fetch("/api/logout", { method: "POST" }).finally(function () { me.login = null; showWho(); });
       });
-      w.replaceChildren("Signed in as ", el("strong", me.login), ". Picks are public. They count if your account is six months old or you've had a result accepted. ", out);
+      w.replaceChildren("Signed in as ", el("strong", me.login), ". Picks are public. They count if your account is at least six months old or has a result accepted. ", out);
     } else if (me.signin) {
       w.replaceChildren(signInLink("Sign in with GitHub"), " so your picks and votes count. Picks are public.");
     } else {
