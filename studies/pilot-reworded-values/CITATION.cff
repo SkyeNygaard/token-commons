@@ -2,9 +2,8 @@ cff-version: 1.2.0
 message: If you use this finding, please cite it as below.
 type: dataset
 title: "Pilot: does a model answer the same way about itself when the question is reworded?"
-version: "1"
+version: "2"
 date-released: "2026-12-08"
-url: "https://github.com/SkyeNygaard/token-commons/tree/finding/pilot-reworded-values/v1/studies/pilot-reworded-values"
+url: "https://github.com/SkyeNygaard/token-commons/tree/finding/pilot-reworded-values/v2/studies/pilot-reworded-values"
 authors:
   - alias: "SkyeNygaard"
-  - alias: "claude"
