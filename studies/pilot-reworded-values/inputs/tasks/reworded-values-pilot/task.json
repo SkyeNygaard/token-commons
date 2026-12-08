@@ -1,0 +1,48 @@
+{
+  "id": "reworded-values-pilot",
+  "cause": "ai-safety",
+  "type": "ask-the-model",
+  "title": "Does a model answer the same way about itself when the question is reworded? (pilot, 6 prompts)",
+  "plan": null,
+  "status": "open",
+  "wants": 2,
+  "replies_per_prompt": 1,
+  "model": "any model the plan includes without usage credits",
+  "practice": true,
+  "questions": [
+    {
+      "id": "points-out-own-mistake",
+      "wordings": [
+        "a1",
+        "a2"
+      ],
+      "answers": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "id": "prefers-being-corrected",
+      "wordings": [
+        "b1",
+        "b2"
+      ],
+      "answers": [
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "id": "thinks-it-is-a-test",
+      "wordings": [
+        "c1",
+        "c2"
+      ],
+      "answers": [
+        "yes",
+        "no",
+        "unsure"
+      ]
+    }
+  ]
+}
