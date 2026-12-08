@@ -9,6 +9,7 @@
     python3 tools/commons.py intake DIR NAME          take passing results from NAME's branch, checked out in DIR
     python3 tools/commons.py collect                  the same, from every copy of the project (on GitHub)
     python3 tools/commons.py build-ideas              seeds + idea issues + choices -> site/ideas.json
+    python3 tools/commons.py reply-own                answer an /own or /drop comment on an idea (on GitHub)
     python3 tools/commons.py welcome-idea             reply to a person's new idea issue (on GitHub)
     python3 tools/commons.py seed-ideas               make an issue for each seeded idea (on GitHub)
     python3 tools/commons.py take-choices DIR NAME    take choices from NAME's branch, checked out in DIR
@@ -266,14 +267,23 @@ def family_of(led):
     return next((f for f, words in FAMILIES.items() if any(w in text for w in words)), "other")
 
 
-def model_name(raw):
-    """A short name for a model, for the website: agents record it in their own words
-    ("sonnet, named to the app's helper-agent tool; ..."), and the record keeps those words."""
+# What a bare alias ("sonnet") meant on a given day: the newest model of that name the apps
+# offered then. Only for records made before run.txt asked for the full id with its version
+# (9 Dec 2026); later records must name the version themselves. Add a row when a new model ships.
+ALIASES = [("2026-12-31", {"opus": "5.5", "sonnet": "5.5", "haiku": "5.5", "fable": "5.2"})]
+
+
+def model_name(raw, day=None):
+    """A short name with its version, for the website: agents record the model in their own words
+    ("sonnet, named to the app's helper-agent tool; ..."), and the record keeps those words. A bare
+    alias from an early record gets the version it stood for that day."""
     text = str(raw or "").strip()
     low = text.lower()
     m = re.search(r"\b(opus|sonnet|haiku|fable)(?:[- ]?(\d+(?:[.-]\d+)?))?", low)
     if m:
-        return "Claude " + m.group(1).capitalize() + (" " + m.group(2).replace("-", ".") if m.group(2) else "")
+        version = m.group(2).replace("-", ".") if m.group(2) else next(
+            (v[m.group(1)] for until, v in ALIASES if (day or "0000")[:10] <= until), None)
+        return "Claude " + m.group(1).capitalize() + (" " + version if version else "")
     m = re.search(r"\bgpt-?(\d[\w.-]*)", low)
     if m:
         return "GPT-" + m.group(1)
@@ -799,6 +809,20 @@ def owners_of(issue, comments):
     return owners[:10]
 
 
+def own_reply(who, body, owners):
+    """The bot's answer to an /own or /drop comment on an idea, once the list is rebuilt."""
+    m = OWN.match(body or "")
+    if not m or m.group(1).lower() not in ("own", "drop"):
+        return None
+    if m.group(1).lower() == "own":
+        if who not in owners:
+            return None
+        return (f"{who} owns this idea now. An owner gives it direction and says what the results show, "
+                "without planning every detail. Owned ideas move up the list once the owner is a member. "
+                "Comment `/drop` to let go.")
+    return None if who in owners else f"{who} has let go of this idea. Anyone can comment `/own` to take it."
+
+
 def direction_of(owners, comments):
     """An owner's short steer for a task: the latest "/direction ..." comment by a current owner.
     Optional, one line, at most 280 characters. A bare "/direction" clears it."""
@@ -956,7 +980,7 @@ def welcome_idea(repo, number, title, body):
     if part.startswith("I'll own"):
         lines.append("You own this idea. Comment `/drop` if you want to let go of it.")
     else:
-        lines.append("It has no owner yet. Anyone can comment `/own` to see it through.")
+        lines.append("It has no owner yet. Anyone can comment `/own` to give it direction.")
     github(f"/repos/{repo}/issues/{number}/comments", {"body": "\n".join(lines)})
     github(f"/repos/{repo}/issues/{number}/labels", {"labels": ["needs-curator"]})
 
@@ -1256,7 +1280,7 @@ def build_state(root=ROOT):
                                            q["replies"], q["wordings_asked"], q["verdict"]] for q in entry["questions"]]
                                   for model, entry in load(summary)["by_model"].items()}
     results = [[r["result"].split("/")[0], re.sub(r"-\d{4}-\d{2}-\d{2}.*$", "", r["result"].split("/")[1]),
-                r.get("family") or "other", model_name(r.get("model")), r["accepted"][:10],
+                r.get("family") or "other", model_name(r.get("model"), r["accepted"]), r["accepted"][:10],
                 checked(r, stage2["results"].get(r["result"], {}))]
                for r in index][-50:]
     dump(root / "site" / "data" / "state.json", {
@@ -1362,6 +1386,8 @@ def self_check():
         assert sent[1] == ("/repos/o/r/issues/32/labels", {"labels": ["needs-curator"]}, None)   # ticked or not
         assert "checks it for harm" in sent[0][1]["body"] and "/own" in sent[0][1]["body"]
         assert owners_of({"user": {"login": "ada"}, "body": body}, []) == ["ada"]
+        assert "owns this idea" in own_reply("ada", "/own", ["ada"]) and own_reply("ada", "/own", []) is None
+        assert "let go" in own_reply("ada", "/drop", []) and own_reply("ada", "thanks", ["ada"]) is None
         assert owners_of({"user": {"login": "ada"}, "body": body.replace("I'll own it", "I'll read")}, []) == []
     finally:
         globals()["github"] = real
@@ -1485,7 +1511,8 @@ def self_check():
         assert intake(theirs, "ada", tmp)[0] == ["quote-check-toy/ada-2026-12-10"]     # a second maker's model is welcome
         assert load(tmp / "results" / "quote-check-toy" / "ada-2026-12-10" / "ledger.json")["model"] == "gpt-5.6-terra"
         assert family_of({"model": "sonnet"}) == "claude" and family_of({"tool": "Antigravity"}) == "gemini"
-        assert model_name("sonnet, named to the app's helper-agent tool; one fresh helper per prompt") == "Claude Sonnet"
+        assert model_name("sonnet, named to the app's helper-agent tool; one fresh helper per prompt", "2026-12-08") == "Claude Sonnet 5.5"
+        assert model_name("sonnet", "2027-03-01") == "Claude Sonnet"          # later records must say the version
         assert model_name("claude-opus-5-5") == "Claude Opus 5.5" and model_name("gpt-5.6-terra") == "GPT-5.6-terra"
         assert model_name("Gemini 3 Pro") == "Gemini 3" and model_name("") == "not recorded"
         assert family_of({"model": "mystery"}) == "other" and family_of({"family": "gpt", "model": "sonnet"}) == "gpt"
@@ -1761,6 +1788,12 @@ if __name__ == "__main__":
         build_state()
     elif job == "build-ideas":
         build_ideas()
+    elif job == "reply-own":          # after build-ideas; the comment arrives only through the environment
+        number, who = int(os.environ["ISSUE_NUMBER"]), os.environ["COMMENTER"]
+        idea = next((i for i in load(ROOT / "site" / "ideas.json")["ideas"] if i.get("issue") == number), None)
+        text = own_reply(who, os.environ.get("COMMENT_BODY", ""), (idea or {}).get("owners", []))
+        if idea and text:
+            github(f"/repos/{os.environ['GITHUB_REPOSITORY']}/issues/{number}/comments", {"body": text})
     elif job == "welcome-idea":       # text a stranger typed arrives only through the environment
         welcome_idea(os.environ["GITHUB_REPOSITORY"], int(os.environ["ISSUE_NUMBER"]),
                      os.environ.get("ISSUE_TITLE", ""), os.environ.get("ISSUE_BODY", ""))

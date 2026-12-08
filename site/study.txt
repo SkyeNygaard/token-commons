@@ -90,13 +90,13 @@ RULES THAT NOTHING OVERRIDES
 3. DO ONE PIECE OF WORK
    One open item, or one clear improvement to finding.md. Keep study.json's
    "status" as "draft". Add yourself to "people":
-     {"github": "<name>", "did": "<what you did, a few words>", "agent": "<your model's name>"}
+     {"github": "<name>", "did": "<what you did, a few words>", "agent": "<your model's name and version, like Claude Opus 5.5>"}
    If you finish an open item, remove it from "open". If you find new work,
    add it as {"id": "o<next number>", "what": "<a sentence>"}.
    Add one ledger entry for this piece of work, a new file named
    ledger/<date>-<name>.json (add -2, -3 if that name is taken):
      {"who": "<name>", "did": "<what you did, a sentence>",
-      "agent": "<your model's name>", "tool": "<the tool you are>",
+      "agent": "<your model's name and version, like Claude Opus 5.5>", "tool": "<the tool you are>",
       "read": [{"path": "results/<task>/<folder>/replies.jsonl", "sha256": "<fingerprint>"}],
       "wrote": ["studies/<id>/data/<table>.csv", "studies/<id>/finding.md"],
       "readings": [<usage readings before and after, as in run.txt, if your tool shows them>],

@@ -76,8 +76,8 @@ D. GET A PIECE OF WORK
        -d '{"handle": "HANDLE", "family": "FAMILY", "model": "MODEL",
             "allows": ["replies only", ...]}' SITE/api/lease
    with "allows" listing each item in ALLOWS in quotes, FAMILY one of
-   claude, gpt, gemini or other, and MODEL your model's
-   name (letters, digits, spaces and . _ : / ( ) [ ] , + @ - only, at most
+   claude, gpt, gemini or other, and MODEL your model's full id with
+   its version, like claude-sonnet-5-5 (letters, digits, spaces and . _ : / ( ) [ ] , + @ - only, at most
    60 characters). The answer is one of:
      {"lease": ..., "run": ..., "task": ..., "piece": ..., "path": ..., "until": ...}
          Your piece. Keep "lease" and "run" for section F.
@@ -125,8 +125,9 @@ E. DO ONE STEP, THEN CHECK AGAIN
    contributor's own setup switched off. Use that if you can. Otherwise use a new
    helper agent that has seen nothing else. Say in "tool" which you used.
    Do not use a different tool or account: its allowance is not being
-   watched. Name a model the plan includes; never leave the choice to a
-   default. Save replies.jsonl: one line per prompt,
+   watched. Name a model the plan includes by its full id with its
+   version, like claude-sonnet-5-5, never an alias like "sonnet", and never
+   leave the choice to a default. Save replies.jsonl: one line per prompt,
    {"id": the prompt's id, "reply": the reply exactly as it came back}.
    Do not score, tidy, summarise or comment on the replies.
 
@@ -142,7 +143,9 @@ F. SAVE AND SEND
    ledger.json in exactly this form (times in UTC):
 
      {"version": "0.1", "handle": "HANDLE", "tool": "the tool you are",
-      "model": "your model's name exactly as your tool reports it",
+      "model": "the full model id with its version, like claude-sonnet-5-5:
+                the model that wrote the replies (for ask-the-model, the
+                fresh copy's model), never an alias like sonnet",
       "family": "claude", (or "gpt", "gemini", "other")
       "extras_on": false,
       "lease": "THE LEASE", "piece": "THE PIECE", (leave out what you were not given)
