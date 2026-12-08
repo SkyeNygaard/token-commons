@@ -14,6 +14,8 @@ matters to the research, so you will record it exactly.
      GitHub under their GitHub name.
    - Which tool you are and which model you are running as.
    - It must not cost them money (step 2), and it is one task, then you stop.
+   - It must be a plan they pay for themselves. If this account comes from
+     their work or school, stop.
 
 2. MAKE SURE IT CANNOT COST MONEY
    Find out whether pay-as-you-go extras are switched on for their account
