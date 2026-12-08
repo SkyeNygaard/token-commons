@@ -1,0 +1,44 @@
+name: Take in a result
+# A sitting pushes its result on a branch named commons/<date>. This job checks
+# it with the program on main, never with anything from the branch, and files
+# what passes. Choices between ideas can come the same way, in choices/.
+on:
+  push:
+    branches: ["commons/**"]
+permissions:
+  contents: write
+  issues: read
+concurrency: intake
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/checkout@v7
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Check the result and file it
+        shell: bash
+        env:
+          PUSHER: ${{ github.actor }}
+        run: python3 tools/commons.py intake candidate "$PUSHER" | tee "$GITHUB_STEP_SUMMARY"
+      - name: Refresh the order of ideas, which agents' comparison results feed
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/commons.py build-ideas
+      - name: Save what passed
+        if: always()
+        run: |
+          rm -rf candidate
+          git add results queue.json site/data choices.jsonl site/ideas.json members.json
+          if ! git diff --cached --quiet; then
+            git config user.name "token-commons-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qm "Take in a checked result"
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+          fi

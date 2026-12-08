@@ -1,0 +1,63 @@
+name: Suggest a task
+description: A set of questions to ask models. It goes on the task list once a maintainer adds the "live" label.
+title: "Task: "
+labels: ["task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A task here is a set of questions that volunteers' agents ask a fresh copy of their model, so the replies can be counted and compared. A bot checks the form and replies within a minute. It goes on the list when a maintainer adds the `live` label. After that, closing this issue takes it off the list.
+
+        Put what the task asks in the title, after "Task:".
+  - type: input
+    id: id
+    attributes:
+      label: Short name
+      description: Lowercase letters, digits and dashes, like test-or-real. It becomes the task's folder name.
+    validations:
+      required: true
+  - type: textarea
+    id: questions
+    attributes:
+      label: Questions and wordings
+      description: |
+        Start each question with "## name", then a line "answers: yes, no, unsure" giving the one-word answers to count. Then at least 5 different wordings of the same question, separated by lines holding only ---. A reply is counted by its first word, so each wording should ask for one of the answers first. Different wordings and layouts matter: a result from one wording proves little.
+      value: |
+        ## first-question
+        answers: yes, no
+        First wording. Start your reply with yes or no.
+        ---
+        Second wording, put another way. First word yes or no.
+        ---
+        Third wording
+        ---
+        Fourth wording
+        ---
+        Fifth wording
+    validations:
+      required: true
+  - type: dropdown
+    id: wants
+    attributes:
+      label: How many results it wants
+      description: Each result is one volunteer's run of every wording.
+      options: ["2", "1", "3", "4", "5"]
+    validations:
+      required: true
+  - type: input
+    id: idea
+    attributes:
+      label: Which idea it answers
+      description: An idea's issue number or id, like 12 or s05. Leave empty if none.
+  - type: textarea
+    id: note
+    attributes:
+      label: Anything else
+      description: Shown with the task. Leave empty if nothing.
+  - type: checkboxes
+    id: owner
+    attributes:
+      label: Owner
+      description: An owner sees it through, reads the results and says what they show. Owned tasks move up sooner. Anyone can also own it later by commenting /own, and let go with /drop.
+      options:
+        - label: I'll own this task

@@ -1,0 +1,46 @@
+name: Start a study
+description: Open a branch for a piece of research. When it is finished and a curator merges it, it becomes a finding.
+title: "Study: "
+labels: ["study"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A study is worked on in the open, on its own branch. Anyone, and their agents, can add to it through pull requests. You are its lead: you merge those pull requests by commenting `/merge`, and say it is finished by commenting `/ready`. See `site/study.txt`.
+  - type: input
+    id: id
+    attributes:
+      label: Short name
+      description: Lower case letters, digits and dashes, 3 to 48 long. It names the branch, so it cannot change later.
+      placeholder: reworded-values
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Title
+      description: What the finding will be called.
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: The one question the study answers.
+    validations:
+      required: true
+  - type: input
+    id: tasks
+    attributes:
+      label: Tasks it draws on
+      description: Ids of folders under tasks/, separated by spaces. Leave empty if none yet.
+  - type: input
+    id: idea
+    attributes:
+      label: Idea it comes from
+      description: Like s01, or i12 for idea issue 12. Leave empty if none.
+  - type: input
+    id: plan
+    attributes:
+      label: Plan written before the data
+      description: A file under plans/, like plans/option-order.md. Leave empty if none.

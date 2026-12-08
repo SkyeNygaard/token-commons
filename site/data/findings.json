@@ -1,0 +1,29 @@
+{
+  "built": "2026-12-08T03:19:11Z",
+  "repository": "SkyeNygaard/token-commons",
+  "findings": [],
+  "in_progress": [
+    {
+      "id": "pilot-reworded-values",
+      "title": "Pilot: does a model answer the same way about itself when the question is reworded?",
+      "question": "On the six-prompt practice task, do the two wordings of each question get the same answer?",
+      "status": "draft",
+      "version": 1,
+      "leads": [
+        "SkyeNygaard"
+      ],
+      "practice": false,
+      "branch": "study/pilot-reworded-values",
+      "pr": 21,
+      "open": [],
+      "work": [
+        {
+          "pr": 22,
+          "title": "Write the pilot's finding and its table of pairs",
+          "by": "SkyeNygaard"
+        }
+      ],
+      "started": "2026-12-08"
+    }
+  ]
+}

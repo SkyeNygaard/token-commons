@@ -1,0 +1,45 @@
+name: Checks
+on:
+  push:
+    branches-ignore: ["commons/**"]   # result branches are handled by the intake job
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0     # the study check compares a pull request with the branch it goes into
+      - name: The pacing rule's own checks
+        run: python3 client/pace.py > /dev/null
+      - name: The project jobs' own checks
+        run: |
+          python3 tools/commons.py self-check
+          python3 tools/issue_tasks.py self-check
+      - name: Hostile results and choices are refused, never crash
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The tracking backend's own checks (a real SQLite database in memory)
+        run: node --test tests/worker.test.mjs
+      - name: The studies program's own checks, then every study on this branch
+        run: |
+          python3 tools/studies.py self-check
+          python3 tools/studies.py check
+      - name: A pull request that changes a study touches only that study, and is in the right state
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          if git diff --name-only "origin/$BASE...HEAD^2" | grep -q '^studies/'; then
+            if [ "$BASE" = main ]; then into=--into-main; else into=; fi
+            python3 tools/studies.py check-change "origin/$BASE" "HEAD^2" $into
+          fi
+      - name: Every result folder, with its usage record
+        run: |
+          shopt -s nullglob
+          folders=(results/*/*/)
+          if [ ${#folders[@]} -gt 0 ]; then python3 tools/commons.py check-result "${folders[@]}"; else echo "No results yet."; fi

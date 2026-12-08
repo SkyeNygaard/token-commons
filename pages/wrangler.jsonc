@@ -1,0 +1,15 @@
+// Cloudflare Pages: the website at https://token-commons.pages.dev, on the
+// free "Token Commons" account (DESIGN.md §17).
+//
+// Pages serves site/ as plain files, free and unlimited. Anything under /api/
+// is handed, unchanged, to the "token-commons-api" Worker (backend/worker.js,
+// ../wrangler.jsonc) through a service binding, so the Worker keeps its
+// database, rate limits and daily job, which Pages itself does not offer.
+//
+// Deploy from this folder: npx wrangler pages deploy
+{
+  "name": "token-commons",
+  "pages_build_output_dir": "../site",
+  "compatibility_date": "2026-12-01",
+  "services": [{ "binding": "API", "service": "token-commons-api" }]
+}

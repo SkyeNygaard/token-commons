@@ -1,0 +1,98 @@
+name: Studies
+# A study is research done on a branch named study/<id>; once its leads say it
+# is ready and a curator merges it, it is a finding on main (DESIGN.md §19).
+#
+# This job starts studies from the "Start a study" form, acts on /check,
+# /merge and /ready comments in pull requests, and turns merged studies into
+# findings. It always runs the program as it is on main, and reads everything
+# from a study as data.
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  push:
+    branches: [main]
+    paths: ["studies/**"]
+  schedule:
+    - cron: "40 */3 * * *"   # forward readers' notes, refresh the list of studies under way
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  statuses: write
+# Concurrency is set per job: a group holds only one waiting run, so one shared
+# group could drop a comment that arrived while another was being handled.
+jobs:
+  start:
+    if: github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'study')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Make the branch, the folder and the study's pull request
+        # Text a stranger typed reaches the program only through the environment.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 tools/studies.py start
+
+  command:
+    concurrency:
+      group: studies-pr-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    if: >-
+      github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/') && github.event.comment.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Act on the comment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: python3 tools/studies.py command
+
+  publish:
+    concurrency:
+      group: studies-publish
+      cancel-in-progress: false
+    if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Turn merged studies into findings, and list the studies under way
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/studies.py publish | tee "$GITHUB_STEP_SUMMARY"
+          python3 tools/studies.py relay-notes | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/studies.py build-site
+      - name: Save, and tag each new finding
+        run: |
+          git add site/data/findings.json
+          if [ -f site/data/notes.json ]; then git add site/data/notes.json; fi
+          if [ -d studies ]; then git add studies; fi
+          if ! git diff --cached --quiet; then
+            git config user.name "token-commons-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qm "Publish findings and refresh the studies under way"
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+          fi
+          while read -r tag; do
+            if [ -n "$tag" ]; then git tag "$tag" && git push -q origin "refs/tags/$tag"; fi
+          done < tags.txt

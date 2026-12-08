@@ -1,0 +1,56 @@
+name: Put the website live
+# Deploys site/ and the backend to the free Token Commons Cloudflare account
+# whenever they change on main, so new findings and results show up without
+# anyone running `npx wrangler deploy` by hand (DESIGN.md §17 part 3, §19).
+#
+# Needs one repository secret, CLOUDFLARE_API_TOKEN: the account token "CI/CD
+# token for token-commons" on that account (Individual Workers Editor on the
+# token-commons and token-commons-api Workers, Pages Edit). A Worker with any
+# other name must be added to that token first. Until
+# it exists this job does nothing. It always deploys main as it is, and never
+# runs anything from a pull request, so a contributor's change cannot reach the token.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "backend/**", "pages/**", "wrangler.jsonc", ".github/workflows/deploy.yml"]
+  # The bot's own commits to main (new results, findings, the ideas order)
+  # do not start other jobs by themselves, so redeploy after those jobs.
+  workflow_run:
+    workflows: ["Take in a result", "Collect results from other copies", "Studies", "Ideas",
+                "Count votes and rebuild the task list", "Tasks"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main     # always what is on main, whatever started this
+      - name: Deploy, if the Cloudflare token has been added
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "No CLOUDFLARE_API_TOKEN secret yet, so nothing was deployed." | tee "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Not deployed::No CLOUDFLARE_API_TOKEN secret yet, so the website was not updated. Run npx wrangler deploy by hand, or add the secret."
+            exit 0
+          fi
+          # 1. The backend Worker with the site (token-commons-api.token-commons.workers.dev).
+          npx --yes wrangler@4 deploy
+          # 2. The same program under its first name, which serves the address people
+          #    already have (token-commons.token-commons.workers.dev). Its daily job
+          #    folds the same rows, which does nothing the second time.
+          npx --yes wrangler@4 deploy --name token-commons
+          # 3. The Pages site (token-commons.pages.dev), once that project exists.
+          if npx --yes wrangler@4 pages project list 2>/dev/null | grep -qw token-commons; then
+            (cd pages && npx --yes wrangler@4 pages deploy --branch main --commit-dirty=true)
+          else
+            echo "No Pages project called token-commons yet, so pages/ was not deployed." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

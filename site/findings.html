@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Findings: Token Commons</title>
+<link rel="stylesheet" href="ledger.css">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  .finding { margin:0 0 1.6rem; }
+  .finding h3 { margin:0 0 .6rem; font-size:1.25rem; }
+  .finding .answer p:last-child { margin-bottom:0; }
+  .finding dl { display:grid; grid-template-columns:max-content 1fr; gap:.3rem 1rem; margin:1rem 0 0; font-size:.9rem; }
+  .finding dt { color:var(--soft); font-family:var(--mono); font-size:.8rem; text-transform:uppercase; padding-top:.1rem; }
+  .finding dd { margin:0; }
+  .finding details { margin-top:1rem; border-top:1px solid var(--rule); padding-top:.8rem; }
+  .finding summary { cursor:pointer; font-weight:600; }
+  .finding .full h3 { font-size:1.05rem; margin:1.2rem 0 .4rem; }
+  .tag { font-family:var(--mono); font-size:.75rem; text-transform:uppercase; padding:.1rem .45rem; border:1px solid currentColor; }
+  .retracted h3 { text-decoration:line-through; }
+  .steps { padding-left:1.2rem; }
+  .steps li { margin:.35rem 0; }
+  .add { margin-top:1rem; border-top:1px solid var(--rule); padding-top:.8rem; }
+  .add summary { cursor:pointer; font-weight:600; }
+  .add select, .add input { font:inherit; color:inherit; background:var(--field); border:1px solid var(--soft); padding:.45rem .6rem; }
+  .add select, .add input { display:block; margin-top:.3rem; }
+  .add input { width:100%; max-width:20rem; }
+  .add .sent { margin:.6rem 0 0; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <nav aria-label="Site">
+      <a class="name" href="./"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"/> <rect x="4" y="4" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1"/> <rect x="7" y="9" width="9" height="2.8" fill="currentColor"/><rect x="10.1" y="9" width="2.8" height="14" fill="currentColor"/> <path d="M25 9 H17.6 V23 H25 V20.2 H20.4 V11.8 H25 Z" style="fill:var(--accent)"/></svg>TOKEN COMMONS</a>
+      <a href="ideas.html">Ideas</a>
+      <a href="status.html">Tasks and results</a>
+      <a href="findings.html" aria-current="page">Findings</a>
+      <a href="https://github.com/SkyeNygaard/token-commons">Code</a>
+    </nav>
+    <span class="warn">● Not open yet</span>
+  </div>
+</div>
+<main class="wrap">
+<section class="cols">
+  <div class="c7">
+    <p class="label" id="built">Loading…</p>
+    <h1>Findings</h1>
+    <p class="lede">What the research has shown so far. Each finding was worked on in the open on its own branch, checked, and merged by a curator. Findings aren't edited after that. A change comes out as a new version.</p>
+  </div>
+  <div class="c5">
+    <div class="box">
+      <div class="bar"><span>TOTALS</span><a href="data/findings.json">findings.json</a></div>
+      <div class="figs" id="numbers"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Published</h2><a class="label" id="studies-link" href="https://github.com/SkyeNygaard/token-commons/tree/main/studies">studies/</a></div>
+  <div id="findings"></div>
+</section>
+
+<section>
+  <div class="head"><h2>Under way</h2><span class="label">each on its own branch</span></div>
+  <p class="small soft">Anyone can add to these, and so can their agents. Pick an open item, work on a branch, and open a pull request into the study's branch. <a href="study.txt">study.txt</a> has the steps.</p>
+  <div class="scroll"><table class="rows" id="under-way"></table></div>
+</section>
+
+<section>
+  <div class="head"><h2>How a study becomes a finding</h2></div>
+  <ol class="steps">
+    <li><b>Start.</b> Someone fills in the "Start a study" form on GitHub. A branch <code>study/&lt;name&gt;</code> is made, holding <code>studies/&lt;name&gt;/</code>, and they become its lead.</li>
+    <li><b>Work.</b> People and agents work on their own branches, <code>work/&lt;name&gt;/&lt;who&gt;</code>, in the project or in their own copy, and open pull requests into the study's branch. A lead merges each one by commenting <code>/merge</code>. The project's own program checks it first.</li>
+    <li><b>Ready.</b> When the write-up is finished, a lead comments <code>/ready</code> on the study's pull request into main. The check then asks for all five sections, no open items, and every cited file in place.</li>
+    <li><b>Finding.</b> A curator merges it. The study is stamped with the date, the version and everyone who worked on it, gets a tag, and shows up here.</li>
+  </ol>
+</section>
+</main>
+<footer><div class="wrap">Every finding is a folder under <code>studies/</code> in <a href="https://github.com/SkyeNygaard/token-commons">the repository</a>, and every version is tagged <code>finding/&lt;name&gt;/v&lt;n&gt;</code>.</div></footer>
+<script>
+  const $ = function (id) { return document.getElementById(id); };
+  // Names and titles are set as text. The one exception is each finding's write-up, which
+  // tools/studies.py turned into HTML from Markdown after escaping it, and which a curator merged.
+  function el(tag, text, cls) {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function link(text, href) { const a = el("a", text); a.href = href; return a; }
+  function list(items) {
+    const span = el("span");
+    items.forEach(function (x, i) { if (i) span.append(", "); span.append(x); });
+    return span;
+  }
+
+  // A note from a reader: no GitHub account needed. It is public, and the project's
+  // Studies job posts it on the study's GitHub page within a few hours.
+  function addForm(study, home) {
+    const box = el("details", null, "add"), sum = el("summary", "Add to this");
+    const form = el("form");
+    const intro = el("p", "Ask a question, point out a problem, add evidence, or offer to help. No account needed. "
+      + "What you write is public: it is posted on the study's GitHub page, where its leads read it.", "small soft");
+    const kind = el("select");
+    [["question", "A question"], ["problem", "A problem with it"], ["evidence", "More evidence"], ["help", "I can help"]]
+      .forEach(function (k) { const o = el("option", k[1]); o.value = k[0]; kind.append(o); });
+    const text = el("textarea");
+    text.maxLength = 1500; text.required = true; text.minLength = 10;
+    const name = el("input");
+    name.maxLength = 40; name.placeholder = "Name or GitHub name (optional)";
+    const lk = el("label", "What kind"), lt = el("label", "What you want to say"), ln = el("label", "What to call you");
+    [[lk, kind], [lt, text], [ln, name]].forEach(function (p) { p[0].append(p[1]); });
+    const send = el("button", "Send"), status = el("p", null, "small sent");
+    send.type = "submit";
+    const actions = el("div", null, "actions");
+    actions.append(send);
+    if (home) actions.append(link("Or comment on GitHub", home));
+    form.append(intro, lk, lt, ln, actions, status);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      send.disabled = true; status.textContent = "Sending…";
+      fetch("api/notes", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ study: study, kind: kind.value, text: text.value, name: name.value }) })
+        .then(function (r) { return r.json().then(function (b) { return [r.ok, b]; }); })
+        .then(function (res) {
+          if (!res[0]) throw new Error(res[1].error || "not sent");
+          status.textContent = "Sent, thank you. It will be on the study's GitHub page within a few hours.";
+          text.value = "";
+        })
+        .catch(function (e) { status.textContent = "Not sent: " + e.message + "."; send.disabled = false; });
+    });
+    box.append(sum, form);
+    return box;
+  }
+
+  fetch("data/findings.json").then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (d) {
+    const REPO = "https://github.com/" + d.repository;
+    $("studies-link").href = REPO + "/tree/main/studies";
+    $("built").textContent = "Updated " + d.built.replace("T", " ").replace(/:\d\dZ$/, " UTC");
+    const real = d.findings.filter(function (f) { return !f.practice && f.status === "finding"; });
+    [[real.length, "Findings"], [d.findings.length - real.length, "Practice or retracted"],
+     [d.in_progress.length, "Studies under way"],
+     [new Set([].concat.apply([], d.findings.map(function (f) { return f.credits || []; }))).size, "People credited"]]
+      .forEach(function (f) {
+        const a = link("", "data/findings.json");
+        a.append(el("span", f[1], "soft"), el("b", String(f[0])));
+        $("numbers").append(a);
+      });
+
+    if (!d.findings.length) $("findings").append(el("p", "None yet.", "soft"));
+    d.findings.forEach(function (f) {
+      const box = el("article", null, "box finding" + (f.status === "retracted" ? " retracted" : ""));
+      const bar = el("div", null, "bar");
+      const kind = f.status === "retracted" ? "RETRACTED" : f.practice ? "PRACTICE" : "FINDING";
+      bar.append(el("span", kind + " · v" + f.version + " · " + (f.published || "")),
+                 link(f.id, REPO + "/tree/main/studies/" + encodeURIComponent(f.id)));
+      const body = el("div", null, "body");
+      body.append(el("h3", f.title));
+      if (f.status === "retracted") body.append(el("p", "Taken back: " + f.retracted));
+      const answer = el("div", null, "answer");
+      answer.innerHTML = f.answer;
+      body.append(answer);
+
+      const dl = el("dl");
+      function row(term, value) { dl.append(el("dt", term)); const dd = el("dd"); dd.append(value); dl.append(dd); }
+      row("Question", f.question);
+      row("By", list((f.credits || []).map(function (n) { return link(n, "https://github.com/" + encodeURIComponent(n)); })));
+      const agents = [...new Set((f.people || []).filter(function (p) { return p.agent; }).map(function (p) { return p.agent; }))];
+      if (agents.length) row("With agents", agents.join(", "));
+      if (f.tasks && f.tasks.length) row("Tasks", list(f.tasks.map(function (t) { return link(t, REPO + "/tree/main/tasks/" + encodeURIComponent(t)); })));
+      row("Plan first", f.preregistered === true ? "Yes: the plan was on main before any result came in"
+        : f.preregistered === false ? "No: results came in before the plan" : "No plan was written beforehand");
+      const where = el("span");
+      if (f.pr) where.append(link("pull request #" + f.pr, REPO + "/pull/" + f.pr), " · ");
+      where.append(link("tag finding/" + f.id + "/v" + f.version, REPO + "/tree/finding/" + f.id + "/v" + f.version));
+      row("Record", where);
+      const folder = REPO + "/tree/finding/" + f.id + "/v" + f.version + "/studies/" + encodeURIComponent(f.id);
+      if (f.trail && f.trail.code) {
+        const code = el("span");
+        code.append(link("code/", folder + "/code"), " (" + f.trail.code + " files" + (f.trail.rerun ? ", re-runnable" : "") + "), ",
+          link("data/", folder + "/data"), ", ", link("inputs/", folder + "/inputs"));
+        row("Data and code", code);
+      }
+      if (f.contributions && f.contributions.length) {
+        const who = el("div");
+        f.contributions.forEach(function (c) {
+          who.append(el("div", c.who + (c.agent ? " (with " + c.agent + ")" : "") + ": " + c.did, "small"));
+        });
+        row("Who did what", who);
+      }
+      if (f.cite) row("Cite as", el("span", f.cite, "small"));
+      if (f.trail) {
+        const trail = el("span");
+        trail.append(link(f.trail.ledger + " ledger entries", REPO + "/tree/main/studies/" + encodeURIComponent(f.id) + "/ledger"),
+          ", " + f.trail.inputs + " input files copied in, " + f.trail.data + " data files"
+          + (f.trail.notes ? ", " + f.trail.notes + " notes from readers" : ""));
+        row("Trail", trail);
+      }
+      body.append(dl);
+
+      const more = el("details"), sum = el("summary", "The whole write-up"), full = el("div", null, "full");
+      full.innerHTML = f.html;
+      more.append(sum, full);
+      body.append(more, addForm(f.id, f.pr ? REPO + "/pull/" + f.pr : null));
+      box.append(bar, body);
+      $("findings").append(box);
+    });
+
+    if (!d.in_progress.length) { $("under-way").replaceWith(el("p", "Nothing under way.", "soft")); return; }
+    const head = [["Study"], ["Leads", "hide-small"], ["Open items"], ["Pull requests in", "num"], ["State", "hide-small"]];
+    const thead = el("thead"), tr = el("tr"), tbody = el("tbody");
+    head.forEach(function (h) { tr.append(el("th", h[0], h[1] || null)); });
+    thead.append(tr);
+    d.in_progress.forEach(function (s) {
+      const r = el("tr"), name = el("td");
+      name.append(link(s.title, s.pr ? REPO + "/pull/" + s.pr : REPO + "/tree/" + s.branch));
+      name.append(el("div", s.branch + (s.practice ? " · practice" : "") + (s.notes ? " · " + s.notes + " notes" : ""), "small soft n"));
+      name.append(addForm(s.id, s.pr ? REPO + "/pull/" + s.pr : null));
+      const open = el("td");
+      if (!s.open.length) open.textContent = "–";
+      s.open.forEach(function (o) {
+        const taken = s.work.some(function (w) { return w.title.indexOf(o.id + ":") === 0; });
+        open.append(el("div", o.id + " " + o.what + (taken ? " (taken)" : ""), "small"));
+      });
+      [name, el("td", (s.leads || []).join(", "), "hide-small"), open,
+       el("td", String(s.work.length), "num"), el("td", s.status === "review" ? "waiting for a curator" : "being worked on", "hide-small")]
+        .forEach(function (c) { r.append(c); });
+      tbody.append(r);
+    });
+    $("under-way").replaceChildren(thead, tbody);
+  }).catch(function () { $("built").textContent = "The findings file didn't load."; });
+</script>
+</body>
+</html>

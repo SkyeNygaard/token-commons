@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ideas: Token Commons</title>
+<link rel="stylesheet" href="ledger.css">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <nav aria-label="Site">
+      <a class="name" href="./"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"/> <rect x="4" y="4" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1"/> <rect x="7" y="9" width="9" height="2.8" fill="currentColor"/><rect x="10.1" y="9" width="2.8" height="14" fill="currentColor"/> <path d="M25 9 H17.6 V23 H25 V20.2 H20.4 V11.8 H25 Z" style="fill:var(--accent)"/></svg>TOKEN COMMONS</a>
+      <a href="ideas.html" aria-current="page">Ideas</a>
+      <a href="status.html">Tasks and results</a>
+      <a href="findings.html">Findings</a>
+      <a href="https://github.com/SkyeNygaard/token-commons">Code</a>
+    </nav>
+    <span class="warn">● Not open yet</span>
+  </div>
+</div>
+<main class="wrap">
+<section>
+  <p class="label">Ideas · compare two at a time</p>
+  <h1>Which questions are worth answering?</h1>
+  <p class="lede">Some of these ideas came from an AI and some from people. People decide which ones go ahead. <a href="./#idea">Add your own.</a></p>
+</section>
+
+<section>
+  <div class="head"><h2>Which is more worth doing?</h2><span class="label" id="count">Nothing picked yet</span></div>
+  <p class="soft">Pick one, or skip if you can't say. Do as many as you like. Ten takes a couple of minutes.</p>
+  <div id="pair" class="pair" aria-live="polite"><p class="soft">Loading ideas…</p></div>
+  <div class="actions">
+    <button class="plain" id="skip" type="button">Can't say, show another pair</button>
+    <button id="send" type="button" disabled>Send my picks</button>
+  </div>
+  <p class="small" id="who">Picks are public.</p>
+  <p class="small" id="sent-note" role="status" hidden></p>
+</section>
+
+<section>
+  <div class="head"><h2>All ideas, in order</h2><span class="label">score = share of match-ups won, raised by backers</span></div>
+  <p class="soft">Vote for the ideas you want done and they move up. Votes work like picks: they count if you're signed in with GitHub. A thumbs-up on an idea's GitHub issue counts the same as a vote. A rocket there means you'd use the answer, and counts double. Comment /own on the issue if you'll see an idea through. The counts here update a few times a day.</p>
+  <p class="small" id="vote-note" role="status" hidden></p>
+  <div class="scroll">
+    <table class="rows" id="list">
+      <thead><tr><th>#</th><th>Idea</th><th class="hide-small">Kind</th><th class="num">Won</th><th class="num hide-small">Votes</th><th class="num hide-small">Would use</th><th class="num">Score</th><th><span class="hide-small">Your vote</span></th></tr></thead>
+      <tbody id="list-body"></tbody>
+    </table>
+  </div>
+  <p class="small soft" id="agents"></p>
+</section>
+</main>
+<footer><div class="wrap">Every pick is copied into <a href="https://github.com/SkyeNygaard/token-commons/blob/main/choices.jsonl">choices.jsonl</a> a few times a day, and the order is worked out from it in public.</div></footer>
+<script>
+  const REPO = "SkyeNygaard/token-commons";
+  const $ = function (id) { return document.getElementById(id); };
+  const key = function (a, b) { return [a, b].sort().join("|"); };
+  let ideas = [];
+  // A browser that blocks storage (private mode, some settings) still works, it just forgets on reload.
+  function stored(name) { try { return JSON.parse(localStorage.getItem(name) || "[]"); } catch (e) { return []; } }
+  function store(name, value) { try { localStorage.setItem(name, JSON.stringify(value)); } catch (e) {} }
+  const MAX_SEND = 200;         // the most picks the site takes in one send
+  let picks = stored("picks");
+  // Pairs already sent stay remembered, so a later visit doesn't ask the same question twice.
+  const sent = stored("sent");
+  const seen = new Set(sent.concat(picks.map(function (p) { return key(p[0], p[1]); })));
+
+  // Everything shown comes from people or agents, so it is always set as text, never as markup.
+  function el(tag, text, cls) {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function card(idea, onPick) {
+    const c = el("article", null, "box idea");
+    const bar = el("div", null, "bar");
+    bar.append(el("span", (idea.kind || "idea").toUpperCase()), el("span", "from " + (idea.by || "someone"), "soft"));
+    const body = el("div", null, "body"), dl = el("dl");
+    body.append(el("h3", idea.title), el("p", idea.question, "q"), dl);
+    [["Why it matters", idea.why], ["How it would be measured", idea.measure], ["Needs", idea.needs]].forEach(function (row) {
+      if (row[1]) dl.append(el("dt", row[0]), el("dd", row[1]));
+    });
+    c.append(bar, body);
+    if (onPick) { const b = el("button", "This one", "pick"); b.type = "button"; b.setAttribute("aria-label", "This one: " + idea.title); b.addEventListener("click", onPick); c.append(b); }
+    return c;
+  }
+  function seenCount(id) {
+    return ideas.find(function (i) { return i.id === id; }).matches +
+           picks.filter(function (p) { return p.includes(id); }).length;
+  }
+  function nextPair() {
+    // Start from the ideas compared least often, so every idea gets looked at.
+    const pool = ideas.slice().sort(function (a, b) { return seenCount(a.id) - seenCount(b.id) || Math.random() - 0.5; });
+    for (const a of pool) {
+      const others = pool.filter(function (b) { return b !== a && !seen.has(key(a.id, b.id)); });
+      if (others.length) return showPair(a, others[Math.floor(Math.random() * others.length)]);
+    }
+    $("pair").replaceChildren(el("p", "You've compared every pair. Thanks."));
+    $("skip").disabled = true;
+  }
+  function showPair(a, b) {
+    if (Math.random() < 0.5) { const t = a; a = b; b = t; }      // which side an idea appears on is random
+    const choose = function (win, lose) {
+      return function () {
+        picks.push([win.id, lose.id]);
+        seen.add(key(win.id, lose.id));
+        store("picks", picks);
+        update(); nextPair();
+        const next = document.querySelector("#pair .pick");    // keep keyboard users on the cards
+        if (next) next.focus({ preventScroll: true });
+      };
+    };
+    $("pair").replaceChildren(card(a, choose(a, b)), card(b, choose(b, a)));
+    $("skip").onclick = function () { seen.add(key(a.id, b.id)); nextPair(); };
+  }
+  function update() {
+    $("count").textContent = picks.length ? picks.length + " picked, not sent yet" : "Nothing picked yet";
+    $("send").disabled = !picks.length;
+  }
+  // A random key that never leaves this browser except to send picks. The site turns it
+  // into a code. Picks carry a name only if you sign in with GitHub.
+  function senderKey() {
+    let k = null;
+    try { k = localStorage.getItem("sender"); } catch (e) {}
+    if (!/^[0-9a-f]{32}$/.test(k || "")) {
+      k = Array.from(crypto.getRandomValues(new Uint8Array(16)), function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+      try { localStorage.setItem("sender", k); } catch (e) {}
+    }
+    return k;
+  }
+  // Votes for single ideas go to the same place as picks, written "+s05" (for) or "-s05" (taken back).
+  // A few clicks in a row go as one sending, so the site's limit of a few sends a minute isn't hit.
+  const voted = new Set(stored("voted"));
+  let changed = {}, timer = null;
+  // Signing in with GitHub is what makes picks and votes count (DESIGN.md §20).
+  let me = { login: null, signin: false };
+  function signInLink(text) {
+    const a = el("a", text);
+    a.href = "/api/login?" + new URLSearchParams({ back: location.pathname });
+    return a;
+  }
+  function showWho() {
+    const w = $("who");
+    if (me.login) {
+      const out = el("button", "Sign out", "plain");
+      out.type = "button";
+      out.addEventListener("click", function () {
+        fetch("/api/logout", { method: "POST" }).finally(function () { me.login = null; showWho(); });
+      });
+      w.replaceChildren("Signed in as ", el("strong", me.login), ". Your picks and votes are public. They count if your GitHub account is at least six months old, or once a result of yours has been taken in. ", out);
+    } else if (me.signin) {
+      w.replaceChildren(signInLink("Sign in with GitHub"), " so your picks and votes count. You can send without signing in, but then they're kept and don't count. Picks are public either way.");
+    } else {
+      w.replaceChildren("Picks are public. Sign-in with GitHub is coming soon. Until then picks are kept but don't count yet, and they'll count once you sign in from this browser.");
+    }
+  }
+  function sentNote(target, start) {
+    if (me.login) target.replaceChildren(start + " as " + me.login + ".");
+    else if (me.signin) target.replaceChildren(start + ". ", signInLink("Sign in with GitHub"),
+      " to make your picks and votes count. Anything already sent from this browser counts once you do.");
+    else target.replaceChildren(start + ". Your picks and votes will count once you sign in from this browser, when that's ready.");
+    target.hidden = false;
+  }
+  function loadMe() {
+    return fetch("/api/me").then(function (r) { return r.json(); })
+      .then(function (body) { me = { login: body.login || null, signin: !!body.signin }; })
+      .catch(function () {}).then(showWho);
+  }
+  // Coming back from GitHub: the page gets a short-lived ticket, which becomes the sign-in.
+  (function () {
+    const h = location.hash;
+    if (!h.startsWith("#signin")) return loadMe();
+    history.replaceState(null, "", location.pathname + location.search);
+    if (!h.startsWith("#signin=")) {
+      $("sent-note").textContent = "Signing in didn't work. Try again.";
+      $("sent-note").hidden = false;
+      return loadMe();
+    }
+    fetch("/api/session", { method: "POST", headers: { "content-type": "application/json" },
+                            body: JSON.stringify({ ticket: h.slice(8) }) })
+      .catch(function () {}).then(loadMe);
+  })();
+  function sendVotesSoon() {
+    clearTimeout(timer);
+    timer = setTimeout(sendVotes, 1500);
+  }
+  function sendVotes() {
+    const batch = changed, ids = Object.keys(batch), note = $("vote-note");
+    if (!ids.length) return;
+    changed = {};
+    fetch("/api/picks", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ key: senderKey(), picks: ids.map(function (id) { return (batch[id] ? "+" : "-") + id; }) }),
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (body) {
+        if (!r.ok) throw { shown: r.status === 429 ? "Your vote wasn't sent: too many sends from your connection just now. Wait a minute and click again."
+                                                   : "Your vote wasn't sent: " + (body.error || "the site had a problem") + "." };
+        return body;
+      });
+    }).then(function (body) {
+      sentNote(note, "Vote saved");
+    }).catch(function (err) {
+      ids.forEach(function (id) { if (batch[id]) voted.delete(id); else voted.add(id); });   // show what the site really has
+      store("voted", Array.from(voted)); showList();
+      note.textContent = (err && err.shown) || "Your vote wasn't sent: couldn't reach the site. Try again later.";
+      note.hidden = false;
+    });
+  }
+  $("send").addEventListener("click", function () {
+    const batch = picks.slice(0, MAX_SEND), note = $("sent-note");
+    $("send").disabled = true;
+    fetch("/api/picks", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ key: senderKey(), picks: batch.map(function (p) { return p[0] + " > " + p[1]; }) }),
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (body) {
+        if (!r.ok) throw { shown: r.status === 429 ? "Not sent: too many sends from your connection just now. Wait a minute and try again."
+                                                   : "Not sent: " + (body.error || "the site had a problem") + ". Your picks are kept here." };
+        return body;
+      });
+    }).then(function (body) {
+      batch.forEach(function (p) { sent.push(key(p[0], p[1])); });
+      picks = picks.slice(batch.length);
+      store("sent", sent); store("picks", picks); update();
+      sentNote(note, "Sent " + body.saved + (body.saved === 1 ? " pick" : " picks"));
+      if (picks.length) note.append(" " + picks.length + " more are left to send.");
+      note.hidden = false;
+    }).catch(function (err) {
+      note.textContent = (err && err.shown) || "Not sent: couldn't reach the site. Your picks are kept here, so try again later.";
+      note.hidden = false;
+      update();
+    });
+  });
+  function showList() {
+    $("list-body").replaceChildren.apply($("list-body"), ideas.map(function (i, n) {
+      const tr = el("tr"), name = el("td");
+      const title = i.issue ? el("a", i.title) : el("strong", i.title);
+      if (i.issue) title.href = "https://github.com/" + REPO + "/issues/" + i.issue;
+      name.append(title, el("div", i.question, "small soft"));
+      if ((i.owners || []).length) name.append(el("div", "Owned by " + i.owners.join(", "), "small soft"));
+      tr.append(el("td", String(n + 1), "n"), name, el("td", i.kind, "n hide-small"),
+                el("td", i.wins + " / " + i.matches, "num"), el("td", String((i.amplified || []).length), "num hide-small"),
+                el("td", String((i.waiting || []).length), "num hide-small"),
+                el("td", Number(i.standing != null ? i.standing : i.share || 0).toFixed(2), "num"));
+      const cell = el("td"), b = el("button", null, "plain vote");
+      b.type = "button";
+      const show = function () {
+        const on = voted.has(i.id);
+        b.textContent = on ? "Voted" : "Vote";
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.setAttribute("aria-label", (on ? "Take back your vote for " : "Vote for ") + i.title);
+      };
+      b.onclick = function () {
+        if (voted.has(i.id)) voted.delete(i.id); else voted.add(i.id);
+        changed[i.id] = voted.has(i.id);
+        store("voted", Array.from(voted)); show(); sendVotesSoon();
+      };
+      show(); cell.append(b); tr.append(cell);
+      return tr;
+    }));
+  }
+  fetch("ideas.json").then(function (r) { return r.json(); }).then(function (data) {
+    ideas = data.ideas;
+    const agree = data.agents_agree_with_people || {}, order = data.agents_order || {};
+    const names = { claude: "Claude", gpt: "GPT", gemini: "Gemini", other: "other" };
+    const lines = [data.agent_weight
+      ? "Agents compare these ideas too, asking each pair both ways round. Their picks count " + data.agent_weight + " as much as a person's."
+      : "Agents compare these ideas too, asking each pair both ways round. Their picks are recorded next to people's but don't count."];
+    if (agree.of) lines.push("On the " + agree.of + " match-ups both have judged, agents agreed with people " + agree.same + " times.");
+    Object.keys(Object.assign({}, agree.by_family, order)).sort().forEach(function (f) {
+      const a = (agree.by_family || {})[f] || { same: 0, of: 0 }, o = order[f];
+      if (!a.of && !o) return;
+      let t = (names[f] || f) + " models: ";
+      if (a.of) t += "same winner as people " + a.same + " of " + a.of;
+      if (o && o.answers) t += (a.of ? "; " : "") + "picked whichever idea was listed first " + Math.round(100 * o.first_listed / o.answers) +
+        "% of the time, and the same idea both ways round on " + o.same_both_ways + " of " + o.pairs + " pairs";
+      lines.push(t + ".");
+    });
+    $("agents").textContent = lines.join(" ");
+    showList(); update(); nextPair();
+  }).catch(function () { $("pair").replaceChildren(el("p", "The ideas didn't load. Try refreshing.")); });
+</script>
+</body>
+</html>

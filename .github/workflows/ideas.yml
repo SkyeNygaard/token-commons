@@ -1,0 +1,69 @@
+name: Ideas
+# Keeps the list of ideas on the website current: gives each AI-proposed idea
+# an issue, copies in picks sent from the Ideas page (they go to the website's
+# backend, not GitHub), adds people who pass the light check to members.json, and works out the order.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 */6 * * *"     # four times a day; picks wait at most six hours
+  push:
+    branches: [main]
+    paths: ["ideas/seeds.json"]
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:          # /own and /drop
+    types: [created, edited, deleted]
+permissions:
+  contents: write
+  issues: write
+concurrency: ideas
+jobs:
+  ideas:
+    if: >-
+      (github.event_name != 'issues' && github.event_name != 'issue_comment') ||
+      (github.event_name == 'issues' && (
+        contains(github.event.issue.labels.*.name, 'idea') ||
+        contains(github.event.issue.labels.*.name, 'choices'))) ||
+      (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+       contains(github.event.issue.labels.*.name, 'idea') &&
+       (github.event.action == 'deleted' || startsWith(github.event.comment.body, '/own') ||
+        startsWith(github.event.comment.body, '/drop')))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Take in choices sent from the comparison page
+        if: github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'choices')
+        # Text a stranger typed reaches the program only through the environment.
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+        run: python3 tools/commons.py record-choices
+      - name: Copy in picks sent to the website
+        if: github.event_name != 'issues'
+        # The website being down must not stop the rest.
+        continue-on-error: true
+        run: python3 tools/commons.py pull-picks
+      - name: Give each AI-proposed idea an issue, then work out the order
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/commons.py seed-ideas
+          python3 tools/commons.py build-ideas
+      - name: Save
+        run: |
+          git add ideas site/ideas.json choices.jsonl pickers.json members.json votes-ideas.jsonl
+          if ! git diff --cached --quiet; then
+            git config user.name "token-commons-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qm "Update the ideas list"
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+          fi
+      - name: Reply to whoever sent choices
+        if: github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'choices')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$NUMBER" --body-file reply.md
+          gh issue close "$NUMBER"

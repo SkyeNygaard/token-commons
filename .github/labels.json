@@ -1,0 +1,77 @@
+[
+  {
+    "name": "idea",
+    "color": "1d76db",
+    "description": "A suggested research question"
+  },
+  {
+    "name": "endorsed",
+    "color": "0e8a16",
+    "description": "A verified member thinks this idea is worth a plan"
+  },
+  {
+    "name": "plan",
+    "color": "5319e7",
+    "description": "A plan members can vote on with a thumbs-up"
+  },
+  {
+    "name": "approved",
+    "color": "0e8a16",
+    "description": "Two curators approved this plan's tasks"
+  },
+  {
+    "name": "member-request",
+    "color": "fbca04",
+    "description": "A request to become a voting member"
+  },
+  {
+    "name": "needs-curator",
+    "color": "d93f0b",
+    "description": "Waiting for a person to decide"
+  },
+  {
+    "name": "result-problem",
+    "color": "d93f0b",
+    "description": "A pushed result did not pass its checks"
+  },
+  {
+    "name": "seeded",
+    "color": "c5def5",
+    "description": "An idea proposed by an AI, for people to judge"
+  },
+  {
+    "name": "choices",
+    "color": "fbca04",
+    "description": "Choices sent from the comparison page"
+  },
+  {
+    "name": "study",
+    "color": "0052cc",
+    "description": "A request to start a study"
+  },
+  {
+    "name": "finding-review",
+    "color": "0e8a16",
+    "description": "A study its leads say is finished, waiting for a curator"
+  },
+  {
+    "name": "picks-link",
+    "color": "c5def5",
+    "description": "Links a code from the Ideas page to a GitHub name"
+  },
+  {
+    "name": "task",
+    "color": "bfd4f2",
+    "description": "A suggested task for the list"
+  },
+  {
+    "name": "live",
+    "color": "0e8a16",
+    "description": "On the task list. Only people with write access can add this"
+  },
+  {
+    "name": "note",
+    "color": "c5def5",
+    "description": "Notes from readers on a study, sent through the website"
+  }
+]

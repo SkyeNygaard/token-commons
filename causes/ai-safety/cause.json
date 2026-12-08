@@ -1,0 +1,43 @@
+{
+  "name": "ai-safety",
+  "curators": [
+    "SkyeNygaard"
+  ],
+  "anchors": {
+    "lesswrong": {
+      "min_karma": 100,
+      "min_age_days": 180
+    },
+    "alignmentforum": {
+      "min_karma": 1
+    },
+    "eaforum": {
+      "min_karma": 100,
+      "min_age_days": 180,
+      "automatic": false
+    },
+    "github": {
+      "min_age_days": 365,
+      "automatic": false
+    },
+    "vouch": {
+      "count": 2,
+      "automatic": false
+    }
+  },
+  "task_types": [
+    "ask-the-model",
+    "evidence-table"
+  ],
+  "excluded": [
+    "getting harmful content out of a model",
+    "work that mainly makes AI more capable",
+    "biological, chemical or cyber uplift",
+    "anything needing a key, usage credits or a paid service"
+  ],
+  "idea_sources": [
+    "aisafetyideas.com",
+    "Open Problems in Mechanistic Interpretability (2025)"
+  ],
+  "agent_weight": 0
+}

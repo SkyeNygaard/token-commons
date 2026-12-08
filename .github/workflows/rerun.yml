@@ -1,0 +1,55 @@
+name: Re-run a study
+# Runs a study's code/run.sh in a fresh copy of its branch and checks that it
+# re-creates the study's tables exactly (DESIGN.md §19). By hand only, so only
+# people who can write to the repository can start it.
+#
+# This is the one place the project runs code from a study, so the job has no
+# secrets and can only read: it cannot change the repository, comment, or
+# deploy. The checking is done by the program on main, from a separate copy.
+on:
+  workflow_dispatch:
+    inputs:
+      study:
+        description: "The study's short name"
+        required: true
+      ref:
+        description: "Branch or tag to run, like study/<name> or finding/<name>/v1"
+        required: true
+permissions:
+  contents: read
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check the inputs
+        env:
+          STUDY: ${{ inputs.study }}
+          REF: ${{ inputs.ref }}
+        run: |
+          [[ "$STUDY" =~ ^[a-z0-9][a-z0-9-]{2,47}$ ]] || { echo "Not a study name."; exit 1; }
+          [[ "$REF" =~ ^(main|study/[a-z0-9-]+|finding/[a-z0-9-]+/v[0-9]+)$ ]] || { echo "Not a study branch or finding tag."; exit 1; }
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: project
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          path: candidate
+          persist-credentials: false
+      - name: Run the study's code
+        working-directory: candidate
+        env:
+          STUDY: ${{ inputs.study }}
+        run: |
+          test -f "studies/$STUDY/code/run.sh" || { echo "This study has no code/run.sh to re-run."; exit 1; }
+          mkdir -p "$RUNNER_TEMP/out"
+          timeout 25m bash "studies/$STUDY/code/run.sh" "$RUNNER_TEMP/out"
+      - name: Compare with what the study holds
+        shell: bash     # with pipefail, so a table that came out different fails the job
+        env:
+          STUDY: ${{ inputs.study }}
+        run: |
+          python3 project/tools/studies.py compare "candidate/studies/$STUDY" "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"

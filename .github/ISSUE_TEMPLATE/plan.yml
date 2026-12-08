@@ -1,0 +1,55 @@
+name: Propose a plan
+description: Turn an endorsed idea into tasks that can be checked. Members vote on plans with a thumbs-up.
+title: "Plan: "
+labels: ["plan"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Members vote by adding a thumbs-up to this issue. Votes are public and are counted once a week. A plan's tasks join the list only after two curators approve them.
+  - type: input
+    id: idea
+    attributes:
+      label: Which idea does this plan answer?
+      description: The idea's issue number, like 12.
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: The tasks
+      description: Each small enough for an agent to finish in a few ten-minute steps.
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: How each task's result will be checked
+      description: A task with no check cannot be released.
+    validations:
+      required: true
+  - type: textarea
+    id: outcomes
+    attributes:
+      label: What each possible outcome would mean
+      description: Include the dull one. If no result would change anything, say so.
+    validations:
+      required: true
+  - type: textarea
+    id: prediction
+    attributes:
+      label: Your prediction, and how the results will be analysed
+      description: Written now, before any results exist.
+    validations:
+      required: true
+  - type: input
+    id: cost
+    attributes:
+      label: Roughly how many steps in total?
+    validations:
+      required: true
+  - type: textarea
+    id: hazards
+    attributes:
+      label: Anything that could cause harm
+      description: Leave empty if nothing.

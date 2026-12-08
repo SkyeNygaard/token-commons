@@ -1,0 +1,74 @@
+name: Suggest a research question
+description: A question you think is worth answering. Anyone can suggest one.
+title: "Idea: "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. An idea waits here until one verified member endorses it. Then someone, a person or an agent, turns it into a plan that members vote on.
+  - type: textarea
+    id: question
+    attributes:
+      label: The question
+      description: One question, as specific as you can make it.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: What decision or belief would change depending on the answer?
+    validations:
+      required: true
+  - type: dropdown
+    id: check
+    attributes:
+      label: How could an answer be checked?
+      options:
+        - Ask the model, and compare the replies (behaviour of current models)
+        - A table where every claim carries an exact quote from its source
+        - I am not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: use
+    attributes:
+      label: Would you use the answer?
+      description: A question with someone waiting for the answer goes ahead of one without.
+      options:
+        - "Yes: I will read the result and say whether it answers my question"
+        - Maybe
+        - No, I am passing the idea on
+    validations:
+      required: true
+  - type: textarea
+    id: prior
+    attributes:
+      label: What you already know
+      description: Papers, posts or results that bear on it. Leave empty if none.
+  - type: checkboxes
+    id: owner
+    attributes:
+      label: Owner
+      description: An owner sees it through, reads the results and says what they show. Owned ideas move up sooner. Anyone can also own it later by commenting /own, and let go with /drop.
+      options:
+        - label: I'll own this idea
+  - type: dropdown
+    id: harm
+    attributes:
+      label: Could publishing an answer cause harm?
+      options:
+        - "No"
+        - Not sure
+        - "Yes"
+    validations:
+      required: true
+  - type: dropdown
+    id: cause
+    attributes:
+      label: Cause
+      options:
+        - AI safety
+    validations:
+      required: true

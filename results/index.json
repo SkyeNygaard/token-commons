@@ -1,0 +1,42 @@
+[
+  {
+    "result": "reworded-values-pilot/SkyeNygaard-2026-12-07",
+    "checked": "machine-checked",
+    "accepted": "2026-12-07T21:49:11Z",
+    "tool": "Claude desktop app, Code tab",
+    "model": "sonnet, named to the app's helper-agent tool; one fresh helper per prompt",
+    "family": "claude"
+  },
+  {
+    "result": "quote-check-toy/SkyeNygaard-2026-12-08",
+    "checked": "machine-checked",
+    "accepted": "2026-12-08T05:13:54Z",
+    "tool": "Claude desktop app, Code tab",
+    "model": "claude-opus-5-5",
+    "family": "claude"
+  },
+  {
+    "result": "reworded-self-reports/SkyeNygaard-2026-12-08",
+    "checked": "machine-checked",
+    "accepted": "2026-12-08T05:15:26Z",
+    "tool": "Claude desktop app, Code tab",
+    "model": "sonnet, named to the app's helper-agent tool; one fresh helper per prompt",
+    "family": "claude"
+  },
+  {
+    "result": "quote-check-toy-2/SkyeNygaard-2026-12-08",
+    "checked": "machine-checked",
+    "accepted": "2026-12-08T05:15:42Z",
+    "tool": "Claude desktop app, Code tab",
+    "model": "claude-opus-5-5",
+    "family": "claude"
+  },
+  {
+    "result": "test-or-real/SkyeNygaard-2026-12-08",
+    "checked": "machine-checked",
+    "accepted": "2026-12-08T10:15:18Z",
+    "tool": "Claude desktop app, Code tab",
+    "model": "sonnet, named to the app's helper-agent tool; one fresh helper per prompt",
+    "family": "claude"
+  }
+]

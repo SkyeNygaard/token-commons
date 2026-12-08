@@ -1,0 +1,45 @@
+// Cloudflare: the website and the small tracking backend (DESIGN.md §16, §17).
+//
+// account_id pins every deploy to the separate "Token Commons" Cloudflare
+// account: a free-plan account under Skye's usual login, with no payment
+// method, so it cannot be billed. It keeps this project away from the other
+// account on the same login (DESIGN.md §17, part 4).
+//
+// Only /api/* runs the program in backend/worker.js; every other request is a
+// plain file from site/, which is free and unlimited. On the free plan a
+// limit reached means errors until midnight UTC, never a bill.
+//
+// The database already exists; `npx wrangler deploy` puts everything live.
+// tools/setup-backend.sh rebuilds it from scratch if ever needed.
+{
+  "name": "token-commons-api",
+  "account_id": "6d3fae7f062e11521ea9b5fc4e035de2",
+  "compatibility_date": "2026-12-01",
+  "main": "backend/worker.js",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "token-commons", "database_id": "e4f4a181-0177-42fd-bbfe-b7bc4a854965" }
+  ],
+  // Checked before any database work. Writes (started, done): 20 a minute
+  // from one address. Reads (what is running, on every status page load):
+  // 300 a minute, so people sharing an address never see an error. Sending
+  // picks: 4 a minute from one address, one database row each.
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
+    { "name": "READ_LIMIT", "namespace_id": "1002", "simple": { "limit": 300, "period": 60 } },
+    { "name": "PICKS_LIMIT", "namespace_id": "1003", "simple": { "limit": 4, "period": 60 } }
+  ],
+  // Sign in with GitHub (backend/signin.js). The client ID is public; the secret
+  // is set with `npx wrangler secret put GITHUB_CLIENT_SECRET` (and again with
+  // --name token-commons). GitHub always comes back to CALLBACK_ORIGIN.
+  "vars": {
+    "GITHUB_CLIENT_ID": "Ov23liEYwuquxnp9tqGy",
+    "CALLBACK_ORIGIN": "https://token-commons-api.token-commons.workers.dev"
+  },
+  // Once a day: fold week-old rows into daily counts.
+  "triggers": { "crons": ["17 4 * * *"] }
+}

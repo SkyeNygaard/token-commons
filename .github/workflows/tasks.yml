@@ -1,0 +1,37 @@
+name: Tasks
+# Keeps tasks/ in step with issues made from the "Suggest a task" form
+# (tools/issue_tasks.py). Anyone can suggest; only an issue with the "live"
+# label, put there by someone with write access, reaches the list. Issue text
+# is read as data only: the program writes it into JSON and runs none of it.
+on:
+  issues:
+    types: [opened, edited, labeled, unlabeled, closed, reopened]
+  issue_comment:          # /own and /drop
+    types: [created, edited, deleted]
+permissions:
+  contents: write
+  issues: write
+concurrency: tasks
+jobs:
+  tasks:
+    if: >-
+      !github.event.issue.pull_request && (
+      contains(github.event.issue.labels.*.name, 'task') ||
+      github.event.label.name == 'task' || github.event.label.name == 'live')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the form, and update the list if a maintainer made the change
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/issue_tasks.py sync
+      - name: Save
+        run: |
+          git add tasks queue.json site/data/state.json
+          if ! git diff --cached --quiet; then
+            git config user.name "token-commons-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -qF commit-message.txt
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+          fi

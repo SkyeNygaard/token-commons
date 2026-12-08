@@ -1,0 +1,15 @@
+`join.txt` describes a proposal, not something I can set up yet without your explicit approval.
+
+It would schedule your coding agent to use otherwise-expiring included allowance for public AI-safety research tasks, pushing work to a GitHub fork under your name. It says it will avoid pay-as-you-go usage, but risks include untrusted public tasks, unclear provider acceptance, and possible allowance misconfiguration.
+
+I can’t see your account’s pay-as-you-go/usage-credit setting from here, so please check whether “usage credits,” “extra usage,” or “credits” are enabled—do not proceed if they are.
+
+If you’d like to continue, tell me:
+
+1. Your usual away/asleep hours and time zone; whether this computer stays awake.
+2. Whether you hit the 5-hour limit: `yes/unsure` or `rarely`.
+3. Weekly allowance use: `under a third`, `about half`, or `most/unsure`.
+4. Your GitHub username.
+5. Scheduling preference: `twice nightly` or `also twice during the day`.
+
+Then I’ll prepare the exact proposed scheduled task for your review; I will only create it after a clear “Create this?” approval.

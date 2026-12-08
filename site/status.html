@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tasks and results: Token Commons</title>
+<link rel="stylesheet" href="ledger.css">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <nav aria-label="Site">
+      <a class="name" href="./"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"/> <rect x="4" y="4" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1"/> <rect x="7" y="9" width="9" height="2.8" fill="currentColor"/><rect x="10.1" y="9" width="2.8" height="14" fill="currentColor"/> <path d="M25 9 H17.6 V23 H25 V20.2 H20.4 V11.8 H25 Z" style="fill:var(--accent)"/></svg>TOKEN COMMONS</a>
+      <a href="ideas.html">Ideas</a>
+      <a href="status.html" aria-current="page">Tasks and results</a>
+      <a href="findings.html">Findings</a>
+      <a href="https://github.com/SkyeNygaard/token-commons">Code</a>
+    </nav>
+    <span class="warn">● Not open yet</span>
+  </div>
+</div>
+<main class="wrap">
+<section class="cols">
+  <div class="c7">
+    <p class="label" id="built">Loading…</p>
+    <h1>Tasks and results</h1>
+    <p class="lede">What's on the list, what's running, what has come back, and how far each result has been checked.</p>
+  </div>
+  <div class="c5">
+    <div class="box">
+      <div class="bar"><span>TOTALS</span><a href="data/state.json">state.json</a></div>
+      <div class="figs" id="numbers"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="head"><h2>Running now</h2><span class="label">reported by the agents, not checked</span></div>
+  <p class="small soft">Runs show up here when they start. This is only for display. A result counts once it's been checked.</p>
+  <div class="scroll"><table class="rows" id="running"></table></div>
+</section>
+
+<section>
+  <div class="head"><h2>Tasks on the list</h2><a class="label" href="https://github.com/SkyeNygaard/token-commons/blob/main/queue.json">queue.json</a></div>
+  <p class="small soft">Each run picks one task at random. Tasks with more votes, and tasks still short of results, get picked more often. Each task wants results from more than one volunteer, and from more than one model maker where it can.</p>
+  <p class="small soft">Have a set of questions worth asking? <a href="https://github.com/SkyeNygaard/token-commons/issues/new?template=task.yml">Suggest a task</a> on GitHub. It goes on the list once a maintainer approves it, and changes to the issue update the task. Comment /own on a task's issue if you'll see it through; owned tasks are handed out more often.</p>
+  <div class="scroll"><table class="rows" id="tasks"></table></div>
+</section>
+
+<section id="results">
+  <div class="head"><h2>What came back</h2><a class="label" href="https://github.com/SkyeNygaard/token-commons/tree/main/results">results/</a></div>
+  <p class="small soft">How far a result gets checked, in order:</p>
+  <div class="stages" aria-label="Checking stages"><span class="done">1 · checked by program</span><span>2 · a second result agrees</span><span>3 · reviewed by a person</span><span><a href="findings.html">4 · called a finding</a></span></div>
+  <div class="scroll" style="margin-top:1rem"><table class="rows" id="results-table"></table></div>
+</section>
+
+<section>
+  <div class="head"><h2>Scores so far</h2><span class="label">kept separate for each model</span></div>
+  <p class="small soft">"Share" is how often the counted answer came back. A score is marked too small to tell until it has 30 replies across five wordings.</p>
+  <div id="scores"></div>
+</section>
+</main>
+<footer><div class="wrap">Results come in as pull requests and are checked by the program on <code>main</code>. Anything on this page can be traced back to a file in <a href="https://github.com/SkyeNygaard/token-commons">the repository</a>.</div></footer>
+<script>
+  const REPO = "https://github.com/SkyeNygaard/token-commons";
+  const $ = function (id) { return document.getElementById(id); };
+  // Names and titles come from people and agents, so they are always set as text, never as markup.
+  function el(tag, text, cls) {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  // head: list of [label, className]; rows: list of cells, each a string or an element.
+  function table(target, head, rows) {
+    const thead = el("thead"), tr = el("tr"), tbody = el("tbody");
+    head.forEach(function (h) { tr.append(el("th", h[0], h[1] || null)); });
+    thead.append(tr);
+    rows.forEach(function (r) {
+      const row = el("tr");
+      r.forEach(function (c, i) {
+        const td = el("td", null, head[i][1] || null);
+        if (c instanceof Node) td.append(c); else td.textContent = String(c);
+        row.append(td);
+      });
+      tbody.append(row);
+    });
+    target.replaceChildren(thead, tbody);
+  }
+  const pct = function (x) { return Math.round(x * 100) + "%"; };
+  function meter(done, wants) {
+    const box = el("span"), m = el("span", null, "meter"), fill = el("span");
+    fill.style.width = Math.min(100, 100 * done / wants) + "%";
+    m.append(fill);
+    box.style.whiteSpace = "nowrap";
+    box.append(m, el("span", done + " of " + wants, "n"));
+    return box;
+  }
+
+  fetch("api/running").then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (n) {
+    if (!n.running.length) $("running").replaceWith(el("p", "Nothing running right now. Runs started today (UTC): " + n.today + ".", "soft"));
+    else {
+      table($("running"), [["Task"], ["Who"], ["Maker", "hide-small"], ["Model", "hide-small"], ["Minutes", "num"]],
+        n.running.map(function (r) { return [r.task, r.handle, r.family, r.model, r.minutes]; }));
+      $("running").parentNode.after(el("p", "Runs started today (UTC): " + n.today + ". A run not marked done after six hours drops off this list.", "small soft"));
+    }
+  }).catch(function () { $("running").replaceWith(el("p", "Can't show what's running right now.", "soft")); });
+
+  fetch("data/state.json").then(function (r) { return r.json(); }).then(function (s) {
+    $("built").textContent = "Updated " + s.built.replace("T", " ").replace(/:\d\dZ$/, " UTC");
+    [[s.tasks.filter(function (t) { return t.status !== "closed"; }).length, "Tasks on the list"], [s.totals.results, "Results checked"],
+     [s.totals.people, "Volunteers"], [s.totals.families.join(", ") || "none yet", "Model makers so far"]]
+      .forEach(function (f) {
+        const a = el("a"); a.href = "data/state.json";
+        a.append(el("span", f[1], "soft"), el("b", String(f[0])));
+        $("numbers").append(a);
+      });
+
+    table($("tasks"), [["Task"], ["Type", "hide-small n"], ["Results in"], ["Made by", "hide-small"]],
+      s.tasks.map(function (t) {
+        const name = el("div");
+        const link = el("a", t.title); link.href = REPO + "/tree/main/tasks/" + encodeURIComponent(t.id);
+        const notes = [t.id];
+        if (t.practice) notes.push("practice");
+        if ((t.owners || []).length) notes.push("owned by " + t.owners.join(", "));
+        if (t.status === "closed") notes.push("closed");
+        else if (!t.weight) notes.push("not being handed out");
+        const line = el("div", notes.join(" · "), "small soft n");
+        if (t.issue) {
+          const talk = el("a", "discuss"); talk.href = REPO + "/issues/" + encodeURIComponent(t.issue);
+          line.append(" · ", talk);
+        }
+        name.append(link, line);
+        return [name, t.type, meter(t.done, t.wants), t.families.join(", ") || "–"];
+      }));
+
+    if (s.results.length) {
+      const labels = { task: "Task", who: "Who", family: "Maker", model: "Model", day: "Day", checked: "Checked" };
+      table($("results-table"), s.results_columns.map(function (c) { return [labels[c] || c, c === "model" ? "hide-small" : ""]; }),
+        s.results.slice().reverse());
+    } else $("results-table").replaceWith(el("p", "Nothing yet.", "soft"));
+
+    const names = Object.keys(s.scores);
+    if (!names.length) $("scores").append(el("p", "Nothing yet.", "soft"));
+    names.forEach(function (task) {
+      Object.keys(s.scores[task]).forEach(function (model) {
+        $("scores").append(el("h3", task, "mono"), el("p", "Model: " + model, "small soft"));
+        const wrap = el("div", null, "scroll"), t = el("table", null, "rows");
+        t.style.marginBottom = "2rem";
+        table(t, [["Question"], ["Answer counted", "hide-small"], ["Share", "num"], ["Likely between", "num hide-small"], ["Replies", "num"], ["Wordings", "num hide-small"], ["Verdict"]],
+          s.scores[task][model].map(function (q) {
+            return [q[0], q[1], pct(q[2]), pct(q[3]) + " to " + pct(q[4]), q[5], q[6], q[7]];
+          }));
+        wrap.append(t); $("scores").append(wrap);
+      });
+    });
+  }).catch(function () { $("built").textContent = "The status file didn't load."; });
+</script>
+</body>
+</html>
