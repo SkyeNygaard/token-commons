@@ -1243,7 +1243,7 @@ def self_check():
         # a new idea from the form: the welcome comment, the plan link, and the harm check
         body = ("### The question\n\nDoes it?\n\n### Why it matters\n\nBecause.\n\n### How you'd find out\n\n"
                 "_No response_\n\n### What's already known\n\n_No response_\n\n### Your part\n\n"
-                "I'll own it and see it through\n\n### Harm\n\n- [X] Publishing the answer could help someone cause harm\n")
+                "I'll own it and see it through\n")
         sent.clear()
         welcome_idea("o/r", 31, "Idea: Does it", body)
         text = sent[0][1]["body"]
@@ -1252,7 +1252,7 @@ def self_check():
         assert "left \"How you'd find out\" empty" in text
         assert sent[1] == ("/repos/o/r/issues/31/labels", {"labels": ["needs-curator"]}, None)
         sent.clear()
-        welcome_idea("o/r", 32, "Idea: x", body.replace("[X]", "[ ]").replace("I'll own it and see it through",
+        welcome_idea("o/r", 32, "Idea: x", body.replace("I'll own it and see it through",
                                                                               "Just passing it on"))
         assert sent[1] == ("/repos/o/r/issues/32/labels", {"labels": ["needs-curator"]}, None)   # ticked or not
         assert "checks it for harm" in sent[0][1]["body"] and "/own" in sent[0][1]["body"]

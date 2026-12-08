@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Only the first two boxes and "Your part" are needed. A curator adds the rest, like which areas it fits and how big it is. Big experiments that take many nights are welcome.
+        Only the first two boxes and "Your part" are needed. A curator adds the rest, like which areas it fits and how big it is. Big experiments that take many nights are welcome. Every idea is checked for potential harm before it goes further.
   - type: textarea
     id: question
     attributes:
@@ -42,9 +42,3 @@ body:
         - Just passing it on
     validations:
       required: true
-  - type: checkboxes
-    id: harm
-    attributes:
-      label: Harm
-      options:
-        - label: Publishing the answer could help someone cause harm
