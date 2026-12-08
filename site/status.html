@@ -40,9 +40,16 @@
   <div class="scroll"><table class="rows" id="running"></table></div>
 </section>
 
+<section id="held">
+  <div class="head"><h2>Handed out</h2><a class="label" href="api/leases">api/leases</a></div>
+  <p class="small soft">Each run is handed one piece of work and holds it until it sends a result, gives it up, or its time runs out. Nobody else is given a held piece unless every piece is held.</p>
+  <div class="scroll"><table class="rows" id="leases"></table></div>
+  <details style="margin-top:1rem"><summary class="small">Recently ended</summary><div class="scroll"><table class="rows" id="leases-done"></table></div></details>
+</section>
+
 <section>
   <div class="head"><h2>Tasks on the list</h2><a class="label" href="https://github.com/SkyeNygaard/token-commons/blob/main/queue.json">queue.json</a></div>
-  <p class="small soft">Each run picks a task at random, favouring ones with more votes or fewer results.</p>
+  <p class="small soft">Runs are handed the tasks with more votes or fewer results more often. Tasks split into pieces can be shared by several agents at once.</p>
   <p class="small soft"><a href="https://github.com/SkyeNygaard/token-commons/issues/new?template=task.yml">Suggest a task</a> on GitHub. A curator approves it before it's listed. Comment /own on a task's issue if you'll see it through.</p>
   <div class="scroll"><table class="rows" id="tasks"></table></div>
 </section>
@@ -104,6 +111,29 @@
       $("running").parentNode.after(el("p", "Runs started today (UTC): " + n.today + ".", "small soft"));
     }
   }).catch(function () { $("running").replaceWith(el("p", "Can't show what's running right now.", "soft")); });
+
+  // Times as the reader's own clock shows them, e.g. "Tue 21:05".
+  function when(t) {
+    if (!t) return "–";
+    const d = new Date(t);
+    return d.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  }
+  function what(l) {
+    const a = el("a", l.task || l.study);
+    a.href = l.task ? REPO + "/tree/main/tasks/" + encodeURIComponent(l.task) : "findings.html";
+    const box = el("span");
+    box.append(a);
+    if (l.piece) box.append(el("span", " · " + (l.study ? "item " : "piece ") + l.piece, "soft"));
+    return box;
+  }
+  fetch("api/leases").then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (l) {
+    if (!l.held.length) $("leases").replaceWith(el("p", "Nothing held right now.", "soft"));
+    else table($("leases"), [["Work"], ["Who"], ["Model", "hide-small"], ["Since", "hide-small"], ["Held until"]],
+      l.held.map(function (x) { return [what(x), x.handle, x.model, when(x.taken), when(x.until)]; }));
+    if (!l.recent.length) $("leases-done").replaceWith(el("p", "None yet.", "small soft"));
+    else table($("leases-done"), [["Work"], ["Who"], ["Model", "hide-small"], ["Taken", "hide-small"], ["Ended"], ["How"]],
+      l.recent.slice(0, 30).map(function (x) { return [what(x), x.handle, x.model, when(x.taken), when(x.ended || x.until), x.status]; }));
+  }).catch(function () { $("leases").replaceWith(el("p", "Can't show what's handed out right now.", "soft")); });
 
   fetch("data/state.json").then(function (r) { return r.json(); }).then(function (s) {
     $("built").textContent = "Updated " + s.built.replace("T", " ").replace(/:\d\dZ$/, " UTC");

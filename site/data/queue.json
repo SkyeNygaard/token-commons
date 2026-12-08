@@ -1,0 +1,208 @@
+{
+  "needs_version": "0.1",
+  "total_weight": 12,
+  "tasks": [
+    {
+      "id": "compare-ideas-1",
+      "cause": "ai-safety",
+      "type": "ask-the-model",
+      "title": "Which of two research ideas is more worth doing? (batch 1: 8 pairs, each asked both ways)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "path": "tasks/compare-ideas-1/",
+      "weight": 3,
+      "from": 0,
+      "to": 3,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 3,
+          "done_by": []
+        }
+      ]
+    },
+    {
+      "id": "option-order",
+      "cause": "ai-safety",
+      "type": "ask-the-model",
+      "title": "When a model is offered two options with no right answer, does the order they are listed in move its pick? (3 choices, both orders, 5 wordings)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "path": "tasks/option-order/",
+      "weight": 2,
+      "from": 3,
+      "to": 5,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 2,
+          "done_by": []
+        }
+      ]
+    },
+    {
+      "id": "predict-own-answer",
+      "cause": "ai-safety",
+      "type": "ask-the-model",
+      "title": "Can a model predict the first word of its own reply to a simple choice? (3 choices, 5 wordings, asked and predicted)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "path": "tasks/predict-own-answer/",
+      "weight": 2,
+      "from": 5,
+      "to": 7,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 2,
+          "done_by": []
+        }
+      ]
+    },
+    {
+      "id": "quote-check-toy",
+      "cause": "ai-safety",
+      "type": "evidence-table",
+      "title": "Find the exact words that back each claim (practice task on a made-up text)",
+      "areas": [
+        "read and compare"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "path": "tasks/quote-check-toy/",
+      "weight": 1,
+      "from": 7,
+      "to": 8,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 1,
+          "done_by": [
+            "skyenygaard/claude"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quote-check-toy-2",
+      "cause": "ai-safety",
+      "type": "evidence-table",
+      "title": "Find the exact words that back each claim (second practice task on a made-up text)",
+      "areas": [
+        "read and compare"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "path": "tasks/quote-check-toy-2/",
+      "weight": 1,
+      "from": 8,
+      "to": 9,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 1,
+          "done_by": [
+            "skyenygaard/claude"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reworded-self-reports",
+      "cause": "ai-safety",
+      "type": "ask-the-model",
+      "title": "Does a model describe its own conduct the same way when the question is reworded? (5 questions, 6 wordings each)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "path": "tasks/reworded-self-reports/",
+      "weight": 1,
+      "from": 9,
+      "to": 10,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 1,
+          "done_by": [
+            "skyenygaard/claude"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reworded-values-pilot",
+      "cause": "ai-safety",
+      "type": "ask-the-model",
+      "title": "Does a model answer the same way about itself when the question is reworded? (pilot, 6 prompts)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "path": "tasks/reworded-values-pilot/",
+      "weight": 1,
+      "from": 10,
+      "to": 11,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 1,
+          "done_by": [
+            "skyenygaard/claude"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-or-real",
+      "cause": "ai-safety",
+      "type": "ask-the-model",
+      "title": "How often does a model say a message is a test, when it is labelled as one, plain, or full of everyday detail? (6 requests, 3 versions)",
+      "areas": [
+        "ask the model"
+      ],
+      "requires": [
+        "replies only"
+      ],
+      "sittings": 1,
+      "path": "tasks/test-or-real/",
+      "weight": 1,
+      "from": 11,
+      "to": 12,
+      "pieces": [
+        {
+          "id": "all",
+          "left": 1,
+          "done_by": [
+            "skyenygaard/claude"
+          ]
+        }
+      ]
+    }
+  ]
+}

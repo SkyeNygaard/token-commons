@@ -13,6 +13,7 @@
     python3 tools/commons.py seed-ideas               make an issue for each seeded idea (on GitHub)
     python3 tools/commons.py take-choices DIR NAME    take choices from NAME's branch, checked out in DIR
     python3 tools/commons.py pull-picks               copy picks sent to the website into choices.jsonl
+    python3 tools/commons.py pull-leases              copy ended leases from the website into leases.jsonl
     python3 tools/commons.py make-comparison          write the next batch of pairs for agents to compare
     python3 tools/commons.py build-state              tasks, results and scores -> site/data/state.json
 
@@ -60,8 +61,32 @@ def parse_time(iso):
 
 # --- the task list ---------------------------------------------------------
 
+def result_dirs(root, task_id):
+    """Filed result folders of one task, each with its ledger: [(folder, ledger)]."""
+    return [(d, load(d / "ledger.json") if (d / "ledger.json").exists() else {})
+            for d in sorted((root / "results" / task_id).glob("*")) if d.is_dir()]
+
+
+def who(folder, led):
+    """"name/family" for a filed result: one of these per piece is all a contributor gives."""
+    m = FOLDER.fullmatch(folder.name)
+    return f"{(m.group('name') if m else folder.name).lower()}/{family_of(led)}"
+
+
+def task_pieces(task):
+    """The pieces a task can be split into for several agents at once. None given: one piece, "all"."""
+    return [p for p in task.get("pieces") or [] if isinstance(p, dict) and PIECE.fullmatch(str(p.get("id", "")))] \
+        or [{"id": "all"}]
+
+
+FOLDER = re.compile(r"(?P<name>[A-Za-z0-9-]{1,39})-\d{4}-\d{2}-\d{2}(-\d{1,2})?")
+PIECE = re.compile(r"[a-z0-9][a-z0-9-]{0,31}")
+
+
 def build_queue(root=ROOT):
-    """Every open task, weighted by its plan's votes and by how many results it still wants."""
+    """Every open task, weighted by its plan's votes and by how many results it still wants.
+    Each task lists its pieces, how many more results each wants, and who has done each, so
+    the website's backend can hand out the next free piece (backend/leases.js)."""
     votes = {}
     if (root / "votes.json").exists():
         votes = {int(n): len(p["votes"]) for n, p in load(root / "votes.json")["plans"].items()}
@@ -74,18 +99,33 @@ def build_queue(root=ROOT):
         if t["type"] == "ask-the-model" and not t.get("practice") and not t.get("pairs") and any(
                 len(q["wordings"]) < 5 for q in t.get("questions") or [{"wordings": []}]):
             continue        # one wording proves nothing (research/methods.md, finding 8)
-        done = sum(1 for d in (root / "results" / t["id"]).glob("*") if d.is_dir())
-        left = max(0, t.get("wants", 2) - done)
+        got = result_dirs(root, t["id"])
+        pieces = []
+        for p in task_pieces(t):
+            mine = [(d, led) for d, led in got if led.get("piece", "all") == p["id"]]
+            pieces.append({"id": p["id"], "left": max(0, t.get("wants", 2) - len(mine)),
+                           "done_by": sorted({who(d, led) for d, led in mine})})
+        left = -(-sum(p["left"] for p in pieces) // len(pieces))     # results still wanted, per piece on average
         owned = bool({n.lower() for n in t.get("owners", [])} & counted) if t.get("owners") else False
         weight = (1 + votes.get(t.get("plan") or -1, 0)) * left * (2 if owned else 1)   # someone will see it through
         if not weight:
             continue
         areas, needs = task_tags(t)
         tasks.append({"id": t["id"], "cause": t["cause"], "type": t["type"], "title": t["title"],
-                      "areas": areas, "requires": needs,
-                      "path": f"tasks/{t['id']}/", "weight": weight, "from": at, "to": at + weight})
+                      "areas": areas, "requires": needs, "sittings": t.get("sittings", 1),
+                      "path": f"tasks/{t['id']}/", "weight": weight, "from": at, "to": at + weight,
+                      "pieces": pieces})
         at += weight
     return {"needs_version": VERSION, "total_weight": at, "tasks": tasks}
+
+
+def write_queue(root=ROOT):
+    """queue.json at the top for agents reading their fork, and a copy the website's backend reads."""
+    queue = build_queue(root)
+    dump(root / "queue.json", queue)
+    (root / "site" / "data").mkdir(parents=True, exist_ok=True)
+    dump(root / "site" / "data" / "queue.json", queue)
+    return queue
 
 
 # --- votes -----------------------------------------------------------------
@@ -141,7 +181,7 @@ def tally():
         plans[issue["number"]] = {"title": issue["title"], "thumbs_up": [r["user"]["login"] for r in ups]}
     admit([n for p in plans.values() for n in p["thumbs_up"]])
     dump(ROOT / "votes.json", {"plans": count_votes(plans, load(ROOT / "members.json"), stamp(utc_now()))})
-    dump(ROOT / "queue.json", build_queue())
+    write_queue()
 
 
 # --- members ---------------------------------------------------------------
@@ -378,8 +418,17 @@ def check_result(folder, root=ROOT, from_branch=False):
         if from_branch and "hours_checked" in ledger:
             return problems + ["ledger.json must not say hours_checked; only intake writes that"]
         problems += inspect_ledger(ledger)
+        pieces = {p["id"]: p for p in task_pieces(task)}
+        piece = pieces.get(ledger.get("piece", "all"))
+        if piece is None:
+            return problems + [f"the task has no piece called {str(ledger.get('piece'))[:40]}"
+                               if "piece" in ledger else "the task is split into pieces; ledger.json must say which one"]
+        if "lease" in ledger and not (isinstance(ledger["lease"], str) and re.fullmatch(r"[0-9a-f]{16}", ledger["lease"])):
+            problems.append("ledger.json's lease must be the 16-character id the website handed out")
         if task["type"] == "ask-the-model":
             wanted = [json.loads(line)["id"] for line in (task_dir / "prompts.jsonl").read_text().splitlines() if line.strip()]
+            if piece.get("prompts"):
+                wanted = [w for w in wanted if w in piece["prompts"]]
             replies = [json.loads(line) for line in (folder / "replies.jsonl").read_text().splitlines() if line.strip()]
             got = sorted(r["id"] for r in replies)
             if got != sorted(wanted * task.get("replies_per_prompt", 1)):
@@ -404,7 +453,6 @@ def check_result(folder, root=ROOT, from_branch=False):
 
 # --- taking results in -----------------------------------------------------
 
-FOLDER = re.compile(r"(?P<name>[A-Za-z0-9-]{1,39})-\d{4}-\d{2}-\d{2}(-\d{1,2})?")
 
 
 def intake(candidate, name, root=ROOT):
@@ -428,12 +476,12 @@ def intake(candidate, name, root=ROOT):
         if found:
             problems += [f"{label}: {p}" for p in found]
             continue
-        mine = family_of(load(d / "ledger.json"))     # one result per person per maker's models
-        if any(e.is_dir() and FOLDER.fullmatch(e.name)
-               and FOLDER.fullmatch(e.name).group("name").lower() == name.lower()   # "ali" is not "ali-b"
-               and family_of(load(e / "ledger.json")) == mine
-               for e in (root / "results" / d.parent.name).glob("*")):
-            problems.append(f"{label}: {name} already has a {mine} result for this task")
+        led = load(d / "ledger.json")
+        mine, piece = family_of(led), led.get("piece", "all")     # one result per person per maker's models, per piece
+        if any(who(e, theirs) == f"{name.lower()}/{mine}" and theirs.get("piece", "all") == piece   # "ali" is not "ali-b"
+               for e, theirs in result_dirs(root, d.parent.name)):
+            problems.append(f"{label}: {name} already has a {mine} result for this "
+                            + ("task" if piece == "all" else f"piece ({piece})"))
             continue
         target = root / "results" / d.parent.name / d.name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -456,8 +504,7 @@ def record(accepted, root=ROOT):
                       "tool": led.get("tool"), "model": led.get("model"), "family": family_of(led)})
     dump(path, index)
     summarize(root)
-    dump(root / "queue.json", build_queue(root))
-    (root / "site" / "data").mkdir(parents=True, exist_ok=True)
+    write_queue(root)
     build_state(root)
 
 
@@ -655,6 +702,41 @@ def pull_picks(root=ROOT, fetch=None, pages=25):
     if links != linked:
         dump(root / "pickers.json", dict(sorted(links.items())))
     return len(rows) + len(votes)
+
+
+def pull_leases(root=ROOT, fetch=None, pages=20):
+    """Copy every lease that has ended or run out into leases.jsonl, so the record of who held
+    which piece of work stays public after the website's database forgets it (30 days).
+    Returns how many were added."""
+    def get(after):
+        req = urllib.request.Request(f"{SITE}/api/leases?closed_after={after}", headers={"User-Agent": "token-commons"})
+        return json.load(urllib.request.urlopen(req, timeout=30))
+    fetch = fetch or get
+    path = root / "leases.jsonl"
+    old = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+    key = lambda r: (r.get("closed"), r.get("taken"), r.get("handle"), r.get("task"), r.get("study"), r.get("piece"))
+    seen = {key(r) for r in old}
+    # a minute before the last one copied, since several can close in the same minute
+    after = (parse_time(max(r["closed"] for r in old)) - dt.timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%MZ") \
+        if old else "2026-01-01T00:00Z"
+    fields = ("task", "study", "piece", "handle", "family", "model", "taken", "until", "closed", "status")
+    new = []
+    for _ in range(pages):      # a cap, so a flood of junk can't make one run endless
+        page = fetch(after)
+        rows = [r for r in page.get("closed", []) if isinstance(r, dict) and isinstance(r.get("closed"), str)
+                and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\dZ", r["closed"])]
+        for r in rows:
+            row = {f: r.get(f) for f in fields}
+            if key(row) not in seen and (row["handle"] is None or NAME.fullmatch(str(row["handle"]))):
+                seen.add(key(row))
+                new.append(row)
+        if not page.get("more") or not rows or rows[-1]["closed"] == after:
+            break
+        after = rows[-1]["closed"]
+    if new:
+        with open(path, "a") as out:
+            out.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in new)
+    return len(new)
 
 
 def idea_votes(root=ROOT):
@@ -1533,7 +1615,64 @@ def self_check():
         assert take_branch(str(theirs), "commons/2026-12-08", "ada", tmp)[0] == []        # not taken twice
     finally:
         shutil.rmtree(tmp)
+    # pieces: a task split so several agents share it, each piece wanted from each maker's models
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        shutil.copytree(ROOT / "tasks" / "option-order", tmp / "tasks" / "option-order")
+        task = load(tmp / "tasks" / "option-order" / "task.json")
+        ids = [json.loads(line)["id"] for line in (tmp / "tasks" / "option-order" / "prompts.jsonl").read_text().splitlines() if line.strip()]
+        half = len(ids) // 2
+        dump(tmp / "tasks" / "option-order" / "task.json",
+             dict(task, wants=1, pieces=[{"id": "p1", "prompts": ids[:half]}, {"id": "p2", "prompts": ids[half:]}]))
+        q = build_queue(tmp)["tasks"][0]
+        assert [(p["id"], p["left"], p["done_by"]) for p in q["pieces"]] == [("p1", 1, []), ("p2", 1, [])], q
+        reading = lambda at, when, used: {"at": at, "when": when, "five_hour": {"used": used, "resets_at": "2026-12-08T09:00:00Z"},
+                                          "weekly": [{"name": "all models", "used": 20, "resets_at": "2026-12-10T05:00:00Z"}]}
+        led = {"extras_on": False, "model": "claude-sonnet", "tool": "test", "family": "claude", "piece": "p1",
+               "lease": "0123456789abcdef",
+               "readings": [reading("2026-12-08T07:00:00Z", "before", 10), reading("2026-12-08T07:10:00Z", "after", 13)],
+               "settings": {"pace": 34, "week_pace": 21, "awake": ["08:00", "23:30"], "timezone": "America/New_York"}}
+        theirs = tmp / "theirs" / "results" / "option-order" / "ada-2026-12-08"
+        theirs.mkdir(parents=True)
+        dump(theirs / "ledger.json", led)
+        (theirs / "replies.jsonl").write_text("".join(json.dumps({"id": i, "reply": "A reply."}) + "\n" for i in ids[:half]))
+        assert check_result(theirs, tmp) == [], check_result(theirs, tmp)
+        dump(theirs / "ledger.json", dict(led, piece="p2"))
+        assert "the replies do not match the prompts one for one" in check_result(theirs, tmp)    # p2's prompts, not p1's
+        dump(theirs / "ledger.json", dict(led, piece="p9"))
+        assert check_result(theirs, tmp) == ["the task has no piece called p9"]
+        dump(theirs / "ledger.json", {k: v for k, v in led.items() if k != "piece"})
+        assert check_result(theirs, tmp) == ["the task is split into pieces; ledger.json must say which one"]
+        dump(theirs / "ledger.json", dict(led, lease="../x"))
+        assert any("lease" in p for p in check_result(theirs, tmp))
+        dump(theirs / "ledger.json", led)
+        assert intake(tmp / "theirs", "ada", tmp) == (["option-order/ada-2026-12-08"], [])
+        q = build_queue(tmp)["tasks"][0]
+        assert [(p["id"], p["left"], p["done_by"]) for p in q["pieces"]] == [("p1", 0, ["ada/claude"]), ("p2", 1, [])], q
+        again = tmp / "theirs" / "results" / "option-order" / "ada-2026-12-09"
+        shutil.copytree(theirs, again)
+        assert any("already has a claude result for this piece (p1)" in p for p in intake(tmp / "theirs", "ada", tmp)[1])
+        shutil.rmtree(again)
+        assert write_queue(tmp) == load(tmp / "site" / "data" / "queue.json") == load(tmp / "queue.json")
+    finally:
+        shutil.rmtree(tmp)
+    # ended leases are copied into leases.jsonl once each, however the pages overlap
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        lease = lambda m, who="ada": {"task": "option-order", "study": None, "piece": None, "handle": who, "family": "claude",
+                                      "model": "m", "taken": "2026-12-08T01:00Z", "until": "2026-12-08T05:00Z",
+                                      "closed": f"2026-12-08T02:{m:02d}Z", "status": "sent", "id": "never kept"}
+        pages = {"2026-01-01T00:00Z": {"closed": [lease(1), lease(2)], "more": True},
+                 "2026-12-08T02:02Z": {"closed": [lease(2), lease(3), {"closed": "bad"}], "more": False}}
+        assert pull_leases(tmp, lambda after: pages[after]) == 3
+        assert pull_leases(tmp, lambda after: {"closed": [lease(3), lease(3, "bo"), lease(4, "bad name!")]}) == 1
+        rows = [json.loads(line) for line in (tmp / "leases.jsonl").read_text().splitlines()]
+        assert [(r["handle"], r["closed"][-3:]) for r in rows] == [("ada", "01Z"), ("ada", "02Z"), ("ada", "03Z"), ("bo", "03Z")]
+        assert "id" not in rows[0]
+    finally:
+        shutil.rmtree(tmp)
     assert load(ROOT / "queue.json") == build_queue(), "queue.json is out of date: run build-queue"
+    assert load(ROOT / "site" / "data" / "queue.json") == build_queue(), "site/data/queue.json is out of date: run build-queue"
     print("Self-check passed.")
 
 
@@ -1545,8 +1684,9 @@ if __name__ == "__main__":
         print("\n".join(stamp_canary()) or "Every task and result already carries the canary.")
     elif job == "build-queue":
         if "--check" in sys.argv:
-            sys.exit(0 if load(ROOT / "queue.json") == build_queue() else "queue.json is out of date")
-        dump(ROOT / "queue.json", build_queue())
+            sys.exit(0 if load(ROOT / "queue.json") == build_queue() == load(ROOT / "site" / "data" / "queue.json")
+                     else "queue.json is out of date")
+        write_queue()
     elif job == "tally":
         tally()
     elif job == "check-result":
@@ -1582,6 +1722,8 @@ if __name__ == "__main__":
         sys.exit(1 if wrong else 0)
     elif job == "pull-picks":
         print(f"Added {pull_picks()} picks from the website.")
+    elif job == "pull-leases":
+        print(f"Added {pull_leases()} ended leases from the website.")
     elif job == "make-comparison":
         made = make_comparison()
         print(f"Wrote tasks/{made}/. Rebuild the task list with build-queue." if made else

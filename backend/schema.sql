@@ -42,3 +42,20 @@ CREATE TABLE IF NOT EXISTS notes (
   name  TEXT NOT NULL,             -- what they chose to be called, may be empty
   at    INTEGER NOT NULL           -- minutes since 1970, UTC
 );
+
+-- Leases (leases.js): one piece of work handed to one run and held in public
+-- until it is sent, dropped, or runs out. The Worker also makes this table on first use.
+CREATE TABLE IF NOT EXISTS leases (
+  id      TEXT PRIMARY KEY,      -- random; lets the holder renew or end it, never shown
+  work    TEXT NOT NULL,         -- a task id, or "study:<id>"
+  piece   TEXT NOT NULL,         -- a piece of the task ("all" if it has none), or a study's open item
+  handle  TEXT NOT NULL,         -- GitHub name, as the run gave it (not verified)
+  family  TEXT NOT NULL,         -- c, g, m (Gemini) or o
+  model   TEXT NOT NULL,
+  taken   INTEGER NOT NULL,      -- minutes since 1970, UTC
+  until   INTEGER NOT NULL,      -- held until then unless renewed or ended
+  hold    INTEGER NOT NULL,      -- minutes one renewal holds it for
+  ended   INTEGER,               -- null while held
+  outcome TEXT,                  -- sent or dropped
+  run     TEXT                   -- the sittings row shown as running, for task leases
+);

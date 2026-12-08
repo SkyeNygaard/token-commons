@@ -236,7 +236,7 @@ def sync():
         return                      # cannot happen through GitHub's own rules; ignore it if it does
     happened, problems, _ = apply(issue, maintainer, owners=owners)
     if happened:
-        commons.dump(ROOT / "queue.json", commons.build_queue())
+        commons.write_queue()
         commons.build_state()
         Path(ROOT / "commit-message.txt").write_text(f"Task from issue #{number}: {happened}\n")
     if action == "closed" and not happened:

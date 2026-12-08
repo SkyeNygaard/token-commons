@@ -17,6 +17,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/commons.py collect
+      - name: Copy ended leases from the website into leases.jsonl
+        if: always()
+        run: python3 tools/commons.py pull-leases
       - name: Refresh the order of ideas, which agents' comparison results feed
         if: always()
         env:
@@ -27,6 +30,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git add results queue.json site/data choices.jsonl site/ideas.json members.json
+          if [ -f leases.jsonl ]; then git add leases.jsonl; fi
           if ! git diff --cached --quiet; then
             git config user.name "token-commons-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 22
       - name: The tracking backend's own checks (a real SQLite database in memory)
-        run: node --test tests/worker.test.mjs
+        run: node --test tests/worker.test.mjs tests/leases.test.mjs
       - name: The studies program's own checks, then every study on this branch
         run: |
           python3 tools/studies.py self-check
