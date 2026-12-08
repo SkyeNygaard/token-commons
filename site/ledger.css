@@ -104,6 +104,7 @@ button.vote[aria-pressed="true"] { background:var(--accent); border-color:var(--
 .stages { display:flex; flex-wrap:wrap; gap:.5rem; font:.78rem var(--mono); text-transform:uppercase; }
 .stages span { padding:.3rem .6rem; border:1px dashed var(--soft); color:var(--soft); }
 .stages .done { border:1px solid var(--accent); background:var(--accent); color:var(--on-accent); }
+.stages .done a { color:inherit; }
 
 /* idea cards */
 .pair { display:grid; grid-template-columns:repeat(auto-fit, minmax(18rem, 1fr)); gap:1.5rem; margin-top:1.2rem; }

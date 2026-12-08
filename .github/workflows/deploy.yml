@@ -17,7 +17,7 @@ on:
   # do not start other jobs by themselves, so redeploy after those jobs.
   workflow_run:
     workflows: ["Take in a result", "Collect results from forks", "Studies", "Ideas",
-                "Count votes and rebuild the task list", "Tasks"]
+                "Count votes and rebuild the task list", "Tasks", "Reviews"]
     types: [completed]
   workflow_dispatch:
 permissions:

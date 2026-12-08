@@ -58,8 +58,15 @@
 
 <section id="results">
   <div class="head"><h2>What came back</h2><a class="label" href="https://github.com/SkyeNygaard/token-commons/tree/main/results">results/</a></div>
-  <div class="stages" aria-label="Checking stages"><span class="done">1 · checked by program</span><span>2 · a second result agrees</span><span>3 · reviewed by a person</span><span><a href="findings.html">4 · called a finding</a></span></div>
+  <div class="stages" aria-label="Checking stages"><span class="done">1 · checked by program</span><span class="done">2 · a second result agrees</span><span class="done">3 · reviewed by a person</span><span class="done"><a href="findings.html">4 · called a finding</a></span></div>
+  <p class="small soft">1: the program checks every result's form and usage record. 2: someone else's result for the same task, from the same model maker, gives answers that could be the same (their 95% ranges overlap). If two differ, both are kept and the task asks for one more. 3: a person reviews the task, once: its owner, or two members if nobody owns it. 4: a curator merges a study that uses it.</p>
   <div class="scroll" style="margin-top:1rem"><table class="rows" id="results-table"></table></div>
+</section>
+
+<section id="review">
+  <div class="head"><h2>Needs review</h2><a class="label" href="https://github.com/SkyeNygaard/token-commons/issues?q=label%3Areview">all reviews</a></div>
+  <p class="small soft">Tasks whose results agree, waiting for a person. Read 20 replies, then answer three questions. About 10 minutes. You can't review a task you sent a result for.</p>
+  <div class="scroll"><table class="rows" id="review-table"></table></div>
 </section>
 
 <section>
@@ -147,7 +154,14 @@
         $("numbers").append(a);
       });
 
-    table($("tasks"), [["Task"], ["Areas", "hide-small n"], ["Results in"], ["Made by", "hide-small"]],
+    function stageOf(t) {
+      if (t.stage3 === "passed") return "3 · reviewed";
+      if (t.stage3 === "problems") return "3 · problems raised";
+      if (t.stage2 === "passed") return "2 · agrees, needs review";
+      if (t.stage2 === "differs") return "2 · results differ, wants one more";
+      return t.done ? "1 · waiting for a repeat" : "–";
+    }
+    table($("tasks"), [["Task"], ["Areas", "hide-small n"], ["Results in"], ["Checked"], ["Made by", "hide-small"]],
       s.tasks.map(function (t) {
         const name = el("div");
         const link = el("a", t.title); link.href = REPO + "/tree/main/tasks/" + encodeURIComponent(t.id);
@@ -163,7 +177,17 @@
         }
         name.append(link, line);
         if ((t.requires || []).length) name.append(el("div", "Needs: " + t.requires.join(", "), "small soft"));
-        return [name, (t.areas || [t.type]).join(", "), meter(t.done, t.wants), t.families.join(", ") || "–"];
+        return [name, (t.areas || [t.type]).join(", "), meter(t.done, t.wants), stageOf(t), t.families.join(", ") || "–"];
+      }));
+
+    const waiting = s.tasks.filter(function (t) { return t.stage2 === "passed" && t.stage3 !== "passed"; });
+    if (!waiting.length) $("review-table").replaceWith(el("p", "Nothing waiting. A task shows here once two results agree.", "soft"));
+    else table($("review-table"), [["Task"], ["Who reviews"], ["Reviewed by", "hide-small"], [""]],
+      waiting.map(function (t) {
+        const go = el("a", "Review it");
+        go.href = REPO + "/issues/new?template=review.yml&task=" + encodeURIComponent(t.id) + "&title=" + encodeURIComponent("Review: " + t.id);
+        const who = t.stage3 === "problems" ? "problems raised; see the reviews" : ((t.owners || []).length ? "the owner: " + t.owners.join(", ") : "any 2 members");
+        return [t.id, who, (t.by || []).join(", ") || "–", go];
       }));
 
     if (s.results.length) {

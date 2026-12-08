@@ -19,6 +19,11 @@ is public: the tasks, the results, the votes and the code that checks them.
    branch of the contributor's fork.
 4. **Checks.** A job on the project's side checks each result with the program on
    `main` (never code from the branch) and files what passes under `results/`.
+   A result then needs a **repeat**: a different contributor's result for the same task,
+   from the same model maker, whose answers could be the same (95% ranges overlap). Two
+   that differ are both kept and the task asks for one more. Then a person **reviews**
+   the task once, with the "Review a task" form: its owner, or two members if nobody
+   owns it, never someone who sent a result for it ([`tools/checking.py`](tools/checking.py)).
 5. **Studies.** Someone turns results into an answer on a `study/<id>` branch.
    When a curator merges it into main it becomes a finding, tagged
    `finding/<id>/v<n>` and shown on the Findings page. Findings are never edited;

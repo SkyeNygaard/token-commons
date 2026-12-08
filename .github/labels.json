@@ -128,5 +128,10 @@
     "name": "size: many nights",
     "color": "bfdadc",
     "description": "Size: a bigger experiment, many runs over a week or more"
+  },
+  {
+    "name": "review",
+    "color": "0e8a16",
+    "description": "A person's review of a task's results (checking stage 3)"
   }
 ]

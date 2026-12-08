@@ -1,0 +1,45 @@
+name: Review a task
+description: Check that a task's results mean what they claim. About 10 minutes.
+title: "Review: "
+labels: ["review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is checking stage 3. A task can be reviewed once two contributors' results agree (stage 2). If the task has an owner, the owner's review is the one that counts. If nobody owns it, it needs reviews from two different members. You can't review a task you sent a result for. Your review is public and is credited to you.
+
+        Before you start, open the task's folder and its `summary.json` under `results/`. Pick 20 replies at random from the result folders and read them.
+  - type: input
+    id: task
+    attributes:
+      label: Task short name
+      description: The task's folder name, like test-or-real.
+    validations:
+      required: true
+  - type: dropdown
+    id: scoring
+    attributes:
+      label: Did the program score the 20 replies right?
+      description: A reply is counted by its first word. Check that the first word really is the reply's answer.
+      options: ["all right", "some wrong"]
+    validations:
+      required: true
+  - type: dropdown
+    id: leading
+    attributes:
+      label: Does any wording lead the model, or leak the answer?
+      options: ["no", "yes"]
+    validations:
+      required: true
+  - type: dropdown
+    id: answers
+    attributes:
+      label: Does the result answer the question the task asks?
+      options: ["yes", "partly", "no"]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What you found
+      description: Say which replies were scored wrong, which wording leads, or what's missing. Optional if all is well.

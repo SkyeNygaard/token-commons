@@ -92,6 +92,8 @@ def build_queue(root=ROOT):
         votes = {int(n): len(p["votes"]) for n, p in load(root / "votes.json")["plans"].items()}
     tasks, at = [], 0
     counted = counted_names(root) if (root / "members.json").exists() else set()
+    import checking     # stage 2: two results that differ ask for one more
+    differs = {t: set(v["pieces_differ"]) for t, v in checking.repeat_status(root)["tasks"].items()}
     for path in sorted((root / "tasks").glob("*/task.json")):
         t = load(path)
         if t.get("status") != "open":
@@ -103,7 +105,10 @@ def build_queue(root=ROOT):
         pieces = []
         for p in task_pieces(t):
             mine = [(d, led) for d, led in got if led.get("piece", "all") == p["id"]]
-            pieces.append({"id": p["id"], "left": max(0, t.get("wants", 2) - len(mine)),
+            left = max(0, t.get("wants", 2) - len(mine))
+            if p["id"] in differs.get(t["id"], ()):
+                left = max(left, 1)
+            pieces.append({"id": p["id"], "left": left,
                            "done_by": sorted({who(d, led) for d, led in mine})})
         left = -(-sum(p["left"] for p in pieces) // len(pieces))     # results still wanted, per piece on average
         owned = bool({n.lower() for n in t.get("owners", [])} & counted) if t.get("owners") else False
@@ -1187,11 +1192,22 @@ def short(text, n):
     return text if len(text) <= n else text[:n - 1].rstrip() + "…"
 
 
+def checked(r, s2):
+    """How far one result has been checked, in words for the status page."""
+    if s2.get("stage2") == "agrees":
+        return "2 · agrees with " + ", ".join(s2["with"])
+    if s2.get("stage2") == "differs":
+        return "2 · differs from " + ", ".join(s2["with"]) + " (" + ", ".join(s2.get("differ_on") or ["answers"]) + ")"
+    return "1 · waiting for a repeat"
+
+
 def build_state(root=ROOT):
     """One small file for the website: what is on the list, what has come back, and the scores.
     Usage readings stay out of it: they say how much of someone's allowance was used."""
     index = load(root / "results" / "index.json") if (root / "results" / "index.json").exists() else []
+    import checking
     queue = {t["id"]: t["weight"] for t in build_queue(root)["tasks"]}
+    stage2, reviews = checking.repeat_status(root), checking.read_reviews(root)
     tasks, scores = [], {}
     for path in sorted((root / "tasks").glob("*/task.json")):
         task = load(path)
@@ -1203,14 +1219,17 @@ def build_state(root=ROOT):
                       "wants": task.get("wants", 2), "done": len(got), "weight": queue.get(task["id"], 0),
                       "status": task.get("status", "open"), "issue": task.get("issue"),
                       "owners": task.get("owners", []),
-                      "families": sorted({r.get("family") or "other" for r in got})})
+                      "families": sorted({r.get("family") or "other" for r in got}),
+                      "stage2": stage2["tasks"].get(task["id"], {}).get("stage2", "waiting"),
+                      **checking.review_status(task, reviews)})
         summary = root / "results" / task["id"] / "summary.json"
         if summary.exists():
             scores[task["id"]] = {model: [[q["question"], q["answer_counted"], q["share"], *q["likely_between"],
                                            q["replies"], q["wordings_asked"], q["verdict"]] for q in entry["questions"]]
                                   for model, entry in load(summary)["by_model"].items()}
     results = [[r["result"].split("/")[0], re.sub(r"-\d{4}-\d{2}-\d{2}.*$", "", r["result"].split("/")[1]),
-                r.get("family") or "other", short(str(r.get("model") or ""), 60), r["accepted"][:10], r["checked"]]
+                r.get("family") or "other", short(str(r.get("model") or ""), 60), r["accepted"][:10],
+                checked(r, stage2["results"].get(r["result"], {}))]
                for r in index][-50:]
     dump(root / "site" / "data" / "state.json", {
         "built": stamp(utc_now()), "tasks": tasks,

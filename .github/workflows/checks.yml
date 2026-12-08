@@ -18,6 +18,7 @@ jobs:
         run: |
           python3 tools/commons.py self-check
           python3 tools/issue_tasks.py self-check
+          python3 tools/checking.py self-check
       - name: Hostile results and choices are refused, never crash
         run: python3 -m unittest discover -s tests -p 'test_*.py'
       - uses: actions/setup-node@v4
