@@ -109,6 +109,7 @@
   }).then(function (both) {
     const d = both[0], s = both[1];
     function resultsFrom(f) {
+      if (f.results_from) return f.results_from;     // recorded when it was published
       if (!s || !f.tasks) return [];
       const c = {}; s.results_columns.forEach(function (n, i) { c[n] = i; });
       return [...new Set(s.results.filter(function (r) {
