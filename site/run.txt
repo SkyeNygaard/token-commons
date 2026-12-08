@@ -148,7 +148,8 @@ F. SAVE AND SEND
    and do not open or edit anything else on GitHub.
    If you kept an id in D, say you are done (and the same if you stop early):
      curl -s -m 10 -X POST -H 'content-type: application/json' \
-       -d '{"id": "THE ID"}' SITE/api/done
+       -d '{"id": "THE ID", "outcome": "sent"}' SITE/api/done
+   with "sent" if you pushed a result branch, or "stopped" if you did not.
 
 G. REPORT
    End with one line: what you did, how much allowance it used, or why you
