@@ -35,7 +35,7 @@ body:
     id: part
     attributes:
       label: Your part
-      description: An owner sees the idea through, reads the results and says what they show. Owned ideas move up sooner. Anyone can own it later by commenting /own, and let go with /drop.
+      description: An owner gives the idea direction and says what the results show. They don't need to plan every detail. Owned ideas move up sooner. Anyone can own it later by commenting /own, and let go with /drop.
       options:
         - I'll own it and see it through
         - I'll read the result

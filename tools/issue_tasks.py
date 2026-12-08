@@ -199,8 +199,8 @@ def reply(issue, happened, problems, maintainer, took_label_off, owners=()):
                  "is a member. Owners can steer it with a comment like `/direction focus on the labelled wordings` "
                  "(optional, one line; the latest one counts). The owner also reviews the results once two agree."
                  if owners else
-                 "Nobody owns this yet. Comment /own if you'll see it through (read the results and say what they "
-                 "show); owned tasks are handed out more often. /drop lets go.")
+                 "Nobody owns this yet. Comment /own if you'll give it direction and say what the results "
+                 "show. Owned tasks are handed out more often. /drop lets go.")
     if happened:
         lines.append(f"Done: {happened}.")
     elif not problems and LIVE not in labels:

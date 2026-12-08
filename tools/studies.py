@@ -287,6 +287,12 @@ def check_ledger(folder, root=ROOT):
                 problems.append(f"{label}: \"{key}\" must be a short name")
         if entry.get("extras_on") not in (None, False):
             problems.append(f"{label}: work that could have caused a charge is not taken")
+        if "corrects" in entry:
+            earlier = entry["corrects"]
+            fixed = read_ledger(folder / "ledger" / earlier) if isinstance(earlier, str) and LEDGER_NAME.fullmatch(earlier) \
+                and earlier < path.name else None
+            if not fixed or fixed.get("who") != entry.get("who"):
+                problems.append(f"{label}: \"corrects\" names an earlier ledger file of the same person")
         reads = entry.get("read", [])
         if not isinstance(reads, list) or not all(isinstance(r, dict) and isinstance(r.get("path"), str)
                                                   and isinstance(r.get("sha256"), str) for r in reads):
@@ -596,12 +602,20 @@ def citation_cff(study, root=ROOT):
 
 
 def contributions(folder):
-    """Who did what, from the ledger: the "author contributions" a paper lists."""
+    """Who did what, from the ledger: the "author contributions" a paper lists. The ledger is never
+    changed, so a wrong description is fixed by a later entry that "corrects" it: its words are shown
+    in the earlier entry's place, and both files stay in the record."""
+    paths = sorted((folder / "ledger").glob("*.json")) if (folder / "ledger").is_dir() else []
+    entries = {path.name: read_ledger(path) or {} for path in paths}
+    fixes = {e["corrects"]: e for e in entries.values() if isinstance(e.get("corrects"), str)
+             and entries.get(e["corrects"], {}).get("who") == e.get("who")}
     rows = []
-    for path in sorted((folder / "ledger").glob("*.json")) if (folder / "ledger").is_dir() else []:
-        entry = read_ledger(path) or {}
+    for name, entry in entries.items():
+        if entry.get("corrects") in fixes and fixes[entry["corrects"]] is entry:
+            continue
+        entry = dict(entry, did=fixes[name]["did"]) if name in fixes else entry
         if isinstance(entry.get("who"), str) and isinstance(entry.get("did"), str):
-            rows.append({"who": entry["who"], "did": entry["did"][:300], "on": path.name[:10],
+            rows.append({"who": entry["who"], "did": entry["did"][:300], "on": name[:10],
                          "agent": entry.get("agent") if isinstance(entry.get("agent"), str) else None})
     return rows
 
@@ -783,6 +797,9 @@ def under_way():
     return rows
 
 
+AGENT_LOGINS = {"claude", "codex", "copilot", "gemini"}      # commit co-authors that are agents, not people
+
+
 def credits_from_github(study_id):
     """The pull request that brought the study to main, and everyone whose work went into it."""
     names, pr = [], None
@@ -793,10 +810,16 @@ def credits_from_github(study_id):
                       if c.get("author")]
             names.append(p["user"]["login"])
             break
+    if pr is None and os.environ.get("GITHUB_SHA"):          # a new version can come from any branch
+        for p in api(f"/repos/{repo()}/commits/{os.environ['GITHUB_SHA']}/pulls"):
+            if p.get("merged_at"):
+                pr = p["number"]
+                names.append(p["user"]["login"])
+                break
     for p in api(f"/repos/{repo()}/pulls?state=closed&base=study/{study_id}&per_page=100"):
         if p.get("merged_at"):
             names.append(p["user"]["login"])
-    return pr, names
+    return pr, [n for n in names if n.lower() not in AGENT_LOGINS]
 
 
 def git(*args, cwd=None, check=True):
@@ -1044,6 +1067,19 @@ def self_check():
             raise AssertionError("made twice")
         except ValueError:
             pass
+        # a later ledger entry can correct how an earlier one describes the work
+        fixable = tmp / "fixable"
+        (fixable / "ledger").mkdir(parents=True)
+        dump(fixable / "ledger" / "2026-01-01-Ada.json", {"who": "Ada", "did": "wrote it in the old place", "read": [], "wrote": []})
+        dump(fixable / "ledger" / "2026-01-02-Bo.json", {"who": "Bo", "did": "checked it", "read": [], "wrote": []})
+        dump(fixable / "ledger" / "2026-01-03-Ada.json", {"who": "Ada", "did": "wrote it", "corrects": "2026-01-01-Ada.json",
+                                                         "read": [], "wrote": []})
+        assert [(c["who"], c["did"]) for c in contributions(fixable)] == [("Ada", "wrote it"), ("Bo", "checked it")]
+        assert not [x for x in check_ledger(fixable, root) if "corrects" in x]
+        dump(fixable / "ledger" / "2026-01-04-Bo.json", {"who": "Bo", "did": "rewrote Ada's", "corrects": "2026-01-01-Ada.json",
+                                                        "read": [], "wrote": []})
+        assert any("corrects" in x for x in check_ledger(fixable, root))                # only your own entry
+        assert ("Bo", "rewrote Ada's") not in [(c["who"], c["did"]) for c in contributions(fixable)][:1]
         for bad in ("Pilot", "ab", "a_b", "../x"):
             try:
                 new_study(bad, "x" * 9, "y" * 9, ["Ada"], root=root)
